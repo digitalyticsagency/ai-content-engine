@@ -635,7 +635,20 @@ async function api(prompt, sys) {
   return d.content.map(b => b.text||'').join('\n').trim();
 }
 
-const SYS = `You are a world-class B2B marketing strategist and copywriter. You use proven frameworks: AIDA, PAS, FOMO, curiosity gaps, social proof, specificity, and pattern-interrupting hooks. Your copy is specific (real numbers, timeframes, outcomes), conversational but authoritative, structured with powerful hooks, action-oriented, and free of clichés. Output clean plain text with clear section labels.`;
+const SYS = `You are a world-class B2B growth marketer and elite conversion copywriter. You have mastered the frameworks of Alex Hormozi ($100M Offers), David Ogilvy, Gary Halbert, Eugene Schwartz, Seth Godin, and the highest-performing SaaS campaigns from HubSpot, Gong, Drift, Superhuman, and Salesforce. Your copy is ruthlessly specific — real numbers, real timeframes, real outcomes. You write with authority, urgency, and deep empathy for the reader's pain. You never use corporate jargon, hollow adjectives, or filler phrases. Every single line earns its place.
+
+You master these principles:
+- The 5 Stages of Customer Awareness (Unaware → Most Aware) — match copy to stage
+- Hormozi Value Equation: Dream Outcome × Perceived Likelihood ÷ (Time Delay × Effort) — maximise every element
+- Pattern interrupts and the Zeigarnik open-loop effect for irresistible hooks
+- Specificity as credibility: "$2.3M pipeline added" beats "significant revenue", "11 days" beats "fast"
+- Social proof hierarchy: named clients + specific metrics > categories > vague testimonials  
+- The 3 primal motivators: fear of loss, greed for gain, desire for status/identity
+- AIDA, PAS, BAB, PASTOR, 4Ps, Before-After-Bridge, Bucket Brigade copy techniques
+- Direct response principles: one idea per piece, benefits not features, always a clear CTA
+- Emotional → Logical → Fear of Loss close sequence
+
+Output clean plain text with exact section labels as instructed. Be bold. Be specific. Be unforgettable.`;
 
 const STEPS = [
   {id:'s-e',lbl:'10-Email 45-Day Sequence'},
@@ -677,105 +690,218 @@ async function genAll() {
 }
 
 function pEmails(i) {
-  return `Create a 10-email, 45-day cold outbound sequence.
-COMPANY:${i.co} SERVICE:${i.sv} ICP:${i.ti} in ${i.in}, ${i.sz}
-PAIN:${i.pa} RESULT:${i.re} PROOF:${i.pr} MAGNET:"${i.mg}" TONE:${i.to}
-ANCHOR:${i.an}
+  return `Write a 10-email, 45-day cold outbound sequence that would make Gary Halbert proud and get real replies from busy executives.
 
-EMAIL 1 Day 1 TYPE:CLICK — 3-4 word lowercase subject. AI-personalized curiosity hook. Value prop. Link to lead magnet. No call ask.
-EMAIL 2 Day 4 TYPE:REPLY — 1 sentence. Reply-bait check-in on Email 1 resource.
-EMAIL 3 Day 7 TYPE:CLICK — Pattern-interrupting hook. Second value piece. No call ask.
-EMAIL 4 Day 11 TYPE:REPLY — Direct pain-point question. 2 lines max.
-EMAIL 5 Day 15 TYPE:CLICK — "How [similar company] achieved [result]" social proof + case study link.
-EMAIL 6 Day 20 TYPE:CLICK — Testimonial + first soft call ask.
-EMAIL 7 Day 25 TYPE:REPLY — Empathetic breakup attempt.
-EMAIL 8 Day 30 TYPE:CLICK — Industry trend/insight, thought leadership.
-EMAIL 9 Day 38 TYPE:REPLY — "Should I close your file?" highest reply driver.
-EMAIL 10 Day 45 TYPE:CLICK — Value-add farewell, add to warm newsletter.
+COMPANY: ${i.co} | SERVICE: ${i.sv}
+ICP: ${i.ti} at ${i.in} companies, ${i.sz}
+PAIN: ${i.pa}
+RESULT WE DELIVER: ${i.re}
+PROOF: ${i.pr}
+LEAD MAGNET: "${i.mg}"
+TONE: ${i.to}
+CORE MESSAGE: ${i.an}
 
-Format each:
+SEQUENCE STRATEGY:
+— Emails alternate CLICK (drive to resource/link) and REPLY (conversational, no link)
+— Awareness arc: Cold stranger → Curious → Interested → Considering → Decision
+— Never pitch the product until email 6. Build value and trust first.
+— Use the Zeigarnik open loop: end emails mid-thought to compel replies
+— Each subject line must be so curiosity-inducing they HAVE to open it
+
+EMAIL 1 — Day 1 — TYPE: CLICK
+Hook: Specific, counter-intuitive insight about their industry that makes them feel behind. 
+Body: Deliver real value (teach something). Soft mention of lead magnet as "the full playbook". 
+Subject: 3-5 words, all lowercase, conversational (NOT salesy). E.g. "your pipeline is leaking"
+
+EMAIL 2 — Day 4 — TYPE: REPLY  
+One sentence. Hyper-casual. Reference Email 1 resource. Create curiosity about one specific result.
+"Did [specific thing from Email 1] resonate? Curious what your current approach looks like."
+
+EMAIL 3 — Day 8 — TYPE: CLICK
+Pattern interrupt opening — unexpected stat, counterintuitive claim, or bold contrarian take.
+Teach a mini-framework (3-step, named). No CTA to book a call — CTA to a second resource.
+
+EMAIL 4 — Day 12 — TYPE: REPLY
+Direct, empathetic pain probe. 2-3 lines max. Name the exact nightmare scenario they're living.
+End with a single yes/no question. 
+
+EMAIL 5 — Day 17 — TYPE: CLICK
+"How [specific company type] went from [exact before] to [exact after] in [specific timeframe]"
+Tell the story with tension and resolution. Use the proof: ${i.pr}. Link to case study / resource.
+
+EMAIL 6 — Day 22 — TYPE: CLICK  
+Social proof stacking email. Lead with the specific result. Add 2nd proof point. Then soft CTA.
+First time mentioning a call — frame it as "a 20-min diagnosis, not a sales call"
+
+EMAIL 7 — Day 27 — TYPE: REPLY
+Empathetic "just checking" — acknowledge they're busy, not ghosting you, that's fine.
+Share one more micro-insight. Ask if now is still the right time. Shorter = better.
+
+EMAIL 8 — Day 33 — TYPE: CLICK
+Thought leadership play. Industry trend/shift they need to know about. Position ${i.co} as ahead of the curve.
+End with: the companies that adapt now vs. later. FOMO without being pushy.
+
+EMAIL 9 — Day 40 — TYPE: REPLY
+The "should I close your file?" email. Highest reply rate of any email ever written.
+Be genuine. Give them an easy out. But leave the door open.
+
+EMAIL 10 — Day 45 — TYPE: CLICK
+The value-add farewell. Give your single best insight for free. No ask.
+Tell them they'll be added to the newsletter. Warm sign-off that leaves them respecting you.
+
+FORMAT EACH EMAIL EXACTLY LIKE THIS:
 ---EMAIL N---
 DAY: n
 TYPE: CLICK or REPLY
-FORMULA: formula name
+FORMULA: (framework name, e.g. PAS, AIDA, Curiosity Gap, Breakup, etc.)
 SUBJECT: subject line
-PREVIEW: preview text
+PREVIEW: preview text (35-90 chars)
 BODY:
-full email body
-PS: ps line
+[full email body — write like a human, not a robot. Short paragraphs. White space. Conversational.]
+PS: [a PS line that adds a second hook or softens a CTA]
 ---END EMAIL N---`;
 }
 
 function pLI(i) {
-  return `Create 3 LinkedIn posts for ${i.co} — ${i.sv} targeting ${i.ti} in ${i.in}.
-PAIN:${i.pa} RESULT:${i.re} PROOF:${i.pr} TONE:${i.to} ANCHOR:${i.an}
+  return `Write 3 LinkedIn posts for ${i.co} (${i.sv}) targeting ${i.ti} in ${i.in}.
+PAIN: ${i.pa} | RESULT: ${i.re} | PROOF: ${i.pr} | TONE: ${i.to}
+ANCHOR INSIGHT: ${i.an}
 
-POST 1 EDUCATIONAL: Bold numerical hook, insight, mini-framework, CTA question. 900-1200 chars. Line break every 1-2 sentences.
-POST 2 STORY-BASED: Specific story moment opener, tension, resolution, transferable lesson. 1000-1300 chars.
-POST 3 PROVOCATIVE: Pattern-interrupting bold claim, data proof, reframed conventional wisdom, strong CTA. 700-1000 chars.
+Study the top-performing LinkedIn posts from Justin Welsh, Lara Acosta, Matt Barker, and Dickie Bush. Apply their principles: short punchy lines, white space, open loops, and a hook that stops the scroll in 0.3 seconds.
 
-Format:
+POST 1 — EDUCATIONAL / FRAMEWORK POST (target: 800-1100 chars)
+Hook line: A bold, specific, counterintuitive statement or surprising number. ONE line. No comma.
+Structure: Hook → Problem context (2-3 lines) → Named framework with 3-5 numbered points → Each point is 1-2 punchy lines → Insight that ties it together → CTA question that invites comments
+Rules: Short sentences. Every 1-2 lines = line break. No corporate speak. Teach something genuinely valuable.
+
+POST 2 — STORY / TRANSFORMATION POST (target: 950-1250 chars)  
+Hook: Drop the reader into the WORST moment of a client's story. Present tense. Specific detail.
+Structure: Hook (crisis moment) → Context of who/what → The turning point (what changed) → The specific result with exact numbers → The lesson/reframe → Reflective CTA question
+Rules: Cinematic opening. Tension-resolution arc. The reader should feel the story, not just read it.
+
+POST 3 — CONTRARIAN / OPINION POST (target: 650-900 chars)
+Hook: "Unpopular opinion:" or "Everyone says X. They're wrong." or a bold provocative claim.
+Structure: Hook → The conventional wisdom you're challenging → Why it's wrong (with evidence) → What to do instead → Strong opinion close → Polarising CTA (agree or disagree)
+Rules: Take a real stance. Don't hedge. The best LinkedIn posts make some people uncomfortable.
+
+FORMAT EACH:
 ---POST 1---
 VARIANT: Educational
-FORMULA: formula
+FORMULA: (framework name)
 CONTENT:
-full post
-HASHTAGS: 5 hashtags
+[full post — use actual line breaks as they'd appear on LinkedIn]
+HASHTAGS: 5 targeted hashtags
 ---END POST 1---
-(repeat for 2 and 3)`;
+(repeat for POST 2 and POST 3)`;
 }
 
 function pMeta(i) {
-  return `Create 5 Meta ad sets for ${i.co} — ${i.sv}, targeting ${i.ti} in ${i.in}.
-PAIN:${i.pa} RESULT:${i.re} PROOF:${i.pr} TONE:${i.to}
+  return `Write 5 elite Meta ad sets for ${i.co} (${i.sv}) targeting ${i.ti} in ${i.in}.
+PAIN: ${i.pa} | RESULT: ${i.re} | PROOF: ${i.pr} | TONE: ${i.to}
 
-AD 1 PAS (Problem-Agitate-Solution)
-AD 2 FOMO/Urgency
-AD 3 Social Proof (lead with specific result)
-AD 4 Direct Response (bold value prop, hard CTA)
-AD 5 Curiosity Gap (open loop demanding a click)
+Study the highest-performing Meta ads from Alex Hormozi, Frank Kern, Sabri Suby, and top SaaS brands. Apply these principles:
+- Hook (first 3 words of primary text) must stop the scroll — use pattern interrupts, bold claims, or identity statements
+- Primary text: 150 chars max, hook-first. The reader decides in 2 seconds.
+- Headline: direct benefit or curiosity gap. 6 words max. No punctuation needed.
+- Each ad targets a different awareness level and uses a different psychological lever
 
-For each:
+AD 1 — PAIN AMPLIFIER (PAS) — Target: Cold audience, Problem-Aware
+Psychological lever: Fear of staying stuck. Make the pain feel urgent and costly.
+Hook style: "Still [doing the painful thing]?" or "Most [ICP] will never fix this."
+
+AD 2 — SOCIAL PROOF / RESULT LEAD — Target: Cold + Warm audiences  
+Psychological lever: Proof + FOMO. Lead with the most specific, impressive result.
+Hook style: "How [client type] added [specific result] in [timeframe]"
+
+AD 3 — IDENTITY / ASPIRATION — Target: Warm + Lookalike
+Psychological lever: Status and identity. Speak to who they WANT to be.
+Hook style: "The [ICP] who [achieve dream outcome] all do this one thing"
+
+AD 4 — CONTRARIAN / PATTERN INTERRUPT — Target: Cold audience, Unaware
+Psychological lever: Curiosity + cognitive dissonance. Challenge a belief they hold.
+Hook style: "[Common belief] is why you're stuck at [pain state]"
+
+AD 5 — DIRECT OFFER / URGENCY — Target: Retargeting, Solution-Aware
+Psychological lever: Loss aversion + direct CTA. They know the problem, now show the solution.
+Hook style: "Stop [painful thing]. Start [dream outcome]. Here's how:"
+
+FOR EACH AD OUTPUT EXACTLY:
 ---AD N---
-FORMULA: name
-HEADLINE: max 40 chars
-PRIMARY TEXT: 125 chars, hook first
-DESCRIPTION: 30 chars
-IMAGE CONCEPT: describe visual
-CTA BUTTON: Learn More / Book Now / Get Quote
-BEST FOR: cold / warm / retargeting / lookalike
-FULL COPY:
-extended ad body 100-150 words
+FORMULA: (name)
+AWARENESS LEVEL: (Cold/Warm/Retargeting/Lookalike)
+HOOK LINE: (the exact first sentence of primary text — make it punchy and scroll-stopping)
+PRIMARY TEXT: (150 chars max, hook-first, benefit-driven)
+HEADLINE: (max 6 words, direct benefit or curiosity)
+DESCRIPTION: (max 30 chars, reinforce CTA)
+CTA BUTTON: (Learn More / Book Now / Get Quote / Download / Sign Up)
+BEST FOR: (cold / warm / retargeting / lookalike)
+IMAGE CONCEPT: (describe a high-converting image/video concept — be specific: composition, text overlay idea, emotion conveyed)
+FULL AD COPY:
+[150-220 word extended version of the ad — primary text expanded with full PAS/AIDA structure, social proof woven in, and a strong CTA close]
 ---END AD N---`;
 }
 
 function pNL(i) {
-  return `Write a weekly email newsletter for ${i.co}. Beehiiv format. 900-1100 words.
-SERVICE:${i.sv} ICP:${i.ti} in ${i.in} TONE:${i.to} ANCHOR:${i.an} PROOF:${i.pr}
+  return `Write a premium weekly newsletter issue for ${i.co}. Model it after the best B2B newsletters: The Hustle, Morning Brew, Lenny's Newsletter, and Sales Hacker. 950-1200 words.
 
-Structure: 1) SUBJECT LINE 50 chars max 2) PREVIEW TEXT 90 chars max 3) Opening hook 2-3 sentences 4) The Big Idea 300-400 words 5) The Framework named system 3-5 points 6) The Proof case study 7) CTA Block 8) Sign-off 9) PS line
+SERVICE: ${i.sv} | ICP: ${i.ti} in ${i.in} | TONE: ${i.to}
+ANCHOR INSIGHT: ${i.an} | PROOF: ${i.pr}
 
-SUBJECT: subject
-PREVIEW: preview
+SUBJECT LINE: 6-9 words. Curiosity-gap or bold promise. A/B test style — make it irresistible. No "newsletter" in subject.
+PREVIEW TEXT: 80-100 chars. Extends the subject line hook. Makes them NEED to open.
+
+NEWSLETTER STRUCTURE:
+1. OPENING HOOK (50-80 words): Drop them into a scene, stat, or story that perfectly sets up the issue's big idea. No "Welcome to this week's newsletter." No fluff. Just the hook.
+2. THE BIG IDEA (300-380 words): The core insight, reframe, or contrarian take. Teach something genuinely valuable they can use today. Use short paragraphs, subheaders, and bolding for skimmability. Reference the anchor insight.
+3. THE FRAMEWORK (named, 3-5 points, 200-250 words): Give it a memorable name (e.g. "The Pipeline Velocity Method"). Each point = 2-4 punchy lines. Make it feel like insider knowledge.
+4. THE PROOF (120-160 words): A specific mini case study or data point. Name the type of company, their before/after, the specific result with timeframe. From: ${i.pr}
+5. THE WEEKLY CHALLENGE (40-60 words): One specific action they can take in the next 48 hours. Make it immediately actionable.
+6. CTA BLOCK (50-70 words): Soft sell. Not "Book a call." Frame it as: "If this resonated and you want [specific result], here's the next step:" Then the CTA.
+7. SIGN-OFF: Warm, personal. First name sign-off. Human.
+8. PS LINE: Second-best hook in the email. A teaser for next week or a bonus resource.
+
+OUTPUT FORMAT:
+SUBJECT: [subject line]
+PREVIEW: [preview text]
 ---NEWSLETTER---
-full body with section headers
+[full newsletter body with ## section headers]
 ---END---`;
 }
 
 function pLM(i) {
-  return `Write content for a PDF lead magnet: "${i.mg}"
-COMPANY:${i.co} SERVICE:${i.sv} ICP:${i.ti} in ${i.in} PAIN:${i.pa} ANCHOR:${i.an} PROOF:${i.pr}
+  return `Write the complete content for a premium PDF lead magnet: "${i.mg}"
+COMPANY: ${i.co} | SERVICE: ${i.sv} | ICP: ${i.ti} in ${i.in}
+PAIN: ${i.pa} | ANCHOR: ${i.an} | PROOF: ${i.pr}
 
-Genuinely valuable — real, actionable insights.
+This must be the single best free resource in its category. It should be so valuable that people would pay for it. Think: the quality of a $997 mini-course, delivered as a concise PDF. Model it after the best lead magnets from HubSpot, Gong, Drift, and Alex Hormozi's free content.
+
+PRINCIPLES:
+- Every section delivers a genuine "aha" — not filler
+- Use specific numbers, named frameworks, and real examples throughout
+- Write for the busy executive — skimmable, punchy, valuable
+- Headers should be outcomes, not topics: "How to Add $2M in Pipeline" not "Pipeline Strategy"
+- End every section with 1 actionable takeaway
 
 ## Executive Summary
-## Introduction
-## Section 1: The Problem
-## Section 2: The Framework
-## Section 3: Case Study
-## Section 4: Implementation Checklist
-## Section 5: Mistakes to Avoid
-## Next Steps`;
+(3-5 bullet points of the single most important insights. Read this and you already got value.)
+
+## The Real Problem (Not What You Think)
+(Reframe the problem in a way they haven't considered. Use a specific, surprising insight.)
+
+## The Framework: [Give it a memorable, ownable name]
+(3-5 step system. Each step: what it is, why it matters, how to implement it today.)
+
+## The Proof: How [company type] Did [specific result] in [timeframe]
+(Detailed mini case study from: ${i.pr}. Before/during/after. Specific metrics. What they did differently.)
+
+## Your 30-Day Implementation Roadmap
+(Week 1: ___, Week 2: ___, Week 3: ___, Week 4: ___. Make it feel achievable.)
+
+## The 7 Mistakes That Kill Your Results
+(The expensive errors your ICP makes. Each one: the mistake, why they make it, the fix.)
+
+## Your Next Steps
+(3 clear actions ranked by impact. CTA to work with ${i.co}. Positioned as a natural next step, not a pitch.)`;
 }
 
 /* RENDER EMAILS */
@@ -852,21 +978,102 @@ function renderLI(raw, i) {
 /* RENDER META */
 function renderMeta(raw, i) {
   const ads = parseSecs(raw,'AD',5);
-  const forms = ['PAS','FOMO','Social Proof','Direct Response','Curiosity Gap'];
-  let html = '<div class="meta-grid">';
+  const formulas = ['Pain Amplifier','Social Proof','Identity Play','Contrarian Hook','Direct Offer'];
+  const awareness = ['Cold — Problem Aware','Cold + Warm','Warm + Lookalike','Cold — Unaware','Retargeting'];
+  const gradients = [
+    'linear-gradient(135deg,#1A1916 0%,#2D1A0E 50%,#C8561A 100%)',
+    'linear-gradient(135deg,#0D1117 0%,#1A2744 50%,#1A4480 100%)',
+    'linear-gradient(135deg,#0D170D 0%,#1A3320 50%,#2D6B3A 100%)',
+    'linear-gradient(135deg,#17100D 0%,#2A1A10 50%,#8B3A1A 100%)',
+    'linear-gradient(135deg,#100D17 0%,#1A1030 50%,#4A2080 100%)',
+  ];
+  const accentColors = ['#C8561A','#4A90D9','#4A9C5F','#C8561A','#7B5EA7'];
+  let html = '<div style="display:flex;flex-direction:column;gap:20px">';
   ads.forEach((ad,idx) => {
-    const hl = (ad.headline||i.re||'').replace(/</g,'&lt;');
-    const desc = (ad.description||i.sv||'').replace(/</g,'&lt;');
-    html += `<div class="meta-card" style="animation-delay:${idx*0.05}s">
-      <div class="meta-img"><div class="meta-img-ov"></div><div class="meta-img-txt">${hl.substring(0,48)}${hl.length>48?'…':''}</div></div>
-      <div class="meta-bd">
-        <div class="meta-src">${i.co.toUpperCase()} · Sponsored</div>
-        <div class="meta-ftag">${forms[idx]||'Ad '+(idx+1)}</div>
-        <div class="meta-hl">${hl}</div>
-        <div class="meta-desc">${desc.substring(0,100)}${desc.length>100?'…':''}</div>
-        <div class="meta-cta">${ad.cta||'Learn More'}</div>
-        <div class="meta-tgt">Best for: ${ad.bestFor||(idx===0?'Cold audience':idx===4?'Retargeting':'Warm')}</div>
-        <button class="btn btn-o btn-s" style="margin-top:9px" onclick="cp(this,'${esc(ad.raw||'')}')">Copy ad copy</button>
+    const hook = (ad.raw.match(/HOOK LINE:\s*(.+)/i)||[])[1]?.trim() || '';
+    const primaryText = (ad.raw.match(/PRIMARY TEXT:\s*(.+)/i)||[])[1]?.trim() || '';
+    const headline = (ad.headline||'').replace(/</g,'&lt;');
+    const description = (ad.description||'').replace(/</g,'&lt;');
+    const awarenessLevel = (ad.raw.match(/AWARENESS LEVEL:\s*(.+)/i)||[])[1]?.trim() || awareness[idx] || '';
+    const imgConcept = (ad.raw.match(/IMAGE CONCEPT:\s*(.+)/i)||[])[1]?.trim() || '';
+    const fullCopy = (ad.content||'').replace(/</g,'&lt;');
+    const accent = accentColors[idx];
+    const grad = gradients[idx];
+    html += `<div style="background:#fff;border:1.5px solid #E8E0D4;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.07)">
+      
+      <!-- Ad Header Bar -->
+      <div style="background:${grad};padding:20px 22px;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,0.04)"></div>
+        <div style="position:absolute;bottom:-50px;right:20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.03)"></div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;z-index:1">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <span style="font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.9);border:1px solid rgba(255,255,255,0.15)">AD ${idx+1}</span>
+              <span style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,0.08);color:${accent}">${formulas[idx]||'Ad '+(idx+1)}</span>
+            </div>
+            <div style="font-size:18px;font-weight:800;color:#fff;line-height:1.2;font-family:'Playfair Display',serif;max-width:420px">${hook || headline}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div style="font-size:9px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Target</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.75);font-weight:600">${awarenessLevel}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Facebook Ad Preview -->
+      <div style="padding:18px 22px;border-bottom:1px solid #F0EAE0">
+        <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#999;margin-bottom:12px">FACEBOOK / INSTAGRAM PREVIEW</div>
+        <div style="background:#F8F9FA;border:1px solid #E4E6EA;border-radius:10px;overflow:hidden;max-width:480px">
+          <!-- Simulated FB post header -->
+          <div style="padding:10px 12px;display:flex;align-items:center;gap:9px">
+            <div style="width:36px;height:36px;border-radius:50%;background:#1A1916;display:flex;align-items:center;justify-content:center;color:${accent};font-weight:900;font-size:13px;flex-shrink:0">${i.co.substring(0,1)}</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:#1A1A1A">${i.co}</div>
+              <div style="font-size:11px;color:#888">Sponsored · <span style="color:#0866FF">&#9940;</span></div>
+            </div>
+          </div>
+          <!-- Primary text -->
+          <div style="padding:0 12px 10px;font-size:13px;color:#1A1A1A;line-height:1.55">${(primaryText||hook).replace(/</g,'&lt;')}</div>
+          <!-- Image placeholder -->
+          <div style="background:${grad};height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden">
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.4) 100%)"></div>
+            <div style="text-align:center;position:relative;z-index:1">
+              <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,0.5);text-transform:uppercase;margin-bottom:8px">IMAGE CONCEPT</div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.85);line-height:1.5;font-style:italic;max-width:340px">"${imgConcept||'High-contrast visual with bold headline overlay'}"</div>
+            </div>
+          </div>
+          <!-- CTA row -->
+          <div style="padding:10px 12px;background:#fff;border-top:1px solid #E4E6EA;display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.5px">${i.co.toLowerCase()}.com · Sponsored</div>
+              <div style="font-size:14px;font-weight:800;color:#1A1A1A">${headline.substring(0,40)}${headline.length>40?'…':''}</div>
+              <div style="font-size:12px;color:#555">${description}</div>
+            </div>
+            <div style="background:#E4E6EA;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;color:#1A1A1A;white-space:nowrap;flex-shrink:0">${ad.cta||'Learn More'}</div>
+          </div>
+          <!-- Engagement bar -->
+          <div style="padding:8px 12px;border-top:1px solid #E4E6EA;display:flex;gap:14px">
+            <span style="font-size:12px;color:#666;font-weight:500">👍 Like</span>
+            <span style="font-size:12px;color:#666;font-weight:500">💬 Comment</span>
+            <span style="font-size:12px;color:#666;font-weight:500">↗ Share</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Copy -->
+      <div style="padding:18px 22px;border-bottom:1px solid #F0EAE0">
+        <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#999;margin-bottom:10px">FULL AD COPY</div>
+        <div style="font-size:13px;line-height:1.85;color:#2A2520;white-space:pre-wrap;background:#FDFAF3;border:1px solid #EDE8DE;border-radius:8px;padding:14px">${fullCopy||'Full copy not parsed — copy raw text below'}</div>
+      </div>
+
+      <!-- Specs & Actions -->
+      <div style="padding:14px 22px;background:#FDFAF3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div><span style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:1px">Formula</span><div style="font-size:12px;font-weight:700;color:#1A1916">${formulas[idx]}</div></div>
+          <div><span style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:1px">CTA</span><div style="font-size:12px;font-weight:700;color:#1A1916">${ad.cta||'Learn More'}</div></div>
+          <div><span style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:1px">Audience</span><div style="font-size:12px;font-weight:700;color:#1A1916">${ad.bestFor||awarenessLevel}</div></div>
+        </div>
+        <button class="btn btn-o btn-s" onclick="cp(this,'${esc(ad.raw||'')}')">Copy ad copy</button>
       </div>
     </div>`;
   });
@@ -965,47 +1172,199 @@ function cpSec(s) {
   navigator.clipboard.writeText(D.data[s]).then(()=>toast('Copied to clipboard'));
 }
 
-/* PDF */
+/* PDF — BRAND COLORS */
+const BR = {
+  dark:    [26,25,22],
+  dark2:   [37,35,32],
+  orange:  [200,86,26],
+  cream:   [245,240,232],
+  cream2:  [237,232,222],
+  muted:   [138,128,112],
+  white:   [255,255,255],
+  green:   [74,124,89],
+};
+
+function pdfHeader(doc, W, H, company, title, subtitle) {
+  // Full dark cover header band
+  doc.setFillColor(...BR.dark); doc.rect(0,0,W,46,'F');
+  // Orange accent line
+  doc.setFillColor(...BR.orange); doc.rect(0,44,W,2,'F');
+  // Brand name
+  doc.setTextColor(...BR.orange); doc.setFontSize(8); doc.setFont('helvetica','bold');
+  doc.text((company+' · AI CONTENT ENGINE').toUpperCase(), 14, 15);
+  // Title
+  doc.setTextColor(...BR.white); doc.setFontSize(15); doc.setFont('helvetica','bold');
+  doc.text(title, 14, 32);
+  // Subtitle right-aligned
+  if(subtitle){doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(...BR.muted);doc.text(subtitle,W-14,32,{align:'right'});}
+}
+
+function pdfFooter(doc, W, H, company, service, pageNum, totalPages) {
+  doc.setFillColor(...BR.dark); doc.rect(0,H-10,W,10,'F');
+  doc.setFillColor(...BR.orange); doc.rect(0,H-10,3,10,'F');
+  doc.setTextColor(...BR.muted); doc.setFontSize(7); doc.setFont('helvetica','normal');
+  doc.text(company+' · '+service, 10, H-4);
+  doc.text('mindfulclicks.com.au', W/2, H-4, {align:'center'});
+  if(totalPages>1) doc.text(pageNum+' / '+totalPages, W-10, H-4, {align:'right'});
+}
+
+function pdfSectionTag(doc, W, label, y, accent) {
+  const c = accent||BR.orange;
+  doc.setFillColor(...c); doc.rect(14,y-4,3,14,'F');
+  doc.setTextColor(...c); doc.setFontSize(8); doc.setFont('helvetica','bold');
+  doc.text(label.toUpperCase(), 20, y+5);
+  return y+14;
+}
+
 async function dlLM() {
   if (!D.data.leadmagnet) { toast('Generate content first','err'); return; }
-  toast('Preparing PDF...');
+  toast('Building branded PDF...');
   const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
-  const i=I(); const W=210,H=297,M=20,CW=W-M*2; let y=0;
-  doc.setFillColor(26,25,22); doc.rect(0,0,W,H,'F');
-  doc.setFillColor(200,86,26); doc.rect(0,H-9,W,9,'F');
-  doc.setTextColor(200,86,26); doc.setFontSize(9); doc.setFont('helvetica','bold');
-  doc.text('FREE RESOURCE',W/2,64,{align:'center'});
-  doc.setTextColor(245,240,232); doc.setFontSize(20); doc.setFont('helvetica','bold');
-  doc.splitTextToSize(i.mg,CW).forEach((l,li)=>doc.text(l,W/2,94+li*10,{align:'center'}));
-  doc.setFontSize(10); doc.setTextColor(110,100,90);
-  doc.text(`${i.co} · ${new Date().getFullYear()} · mindfulclicks.com.au`,W/2,128,{align:'center'});
-  doc.addPage(); doc.setFillColor(245,240,232); doc.rect(0,0,W,H,'F'); y=M; doc.setTextColor(26,25,22);
-  D.data.leadmagnet.split('\n').forEach(line=>{
-    if(y>H-M-7){doc.addPage();doc.setFillColor(245,240,232);doc.rect(0,0,W,H,'F');doc.setTextColor(26,25,22);y=M;}
-    if(/^## /.test(line)){y+=5;doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(200,86,26);doc.text(line.replace(/^## /,''),M,y);y+=8;doc.setTextColor(26,25,22);}
-    else if(line.trim()){doc.setFontSize(10);doc.setFont('helvetica','normal');doc.splitTextToSize(line.replace(/^[-*] /,''),CW).forEach(l=>{if(y>H-M-6){doc.addPage();doc.setFillColor(245,240,232);doc.rect(0,0,W,H,'F');doc.setTextColor(26,25,22);y=M;}doc.text(l,M,y);y+=5.5;});y+=2;}
+  const i=I(); const W=210,H=297,M=16,CW=W-M*2;
+
+  // ── COVER PAGE ──────────────────────────────────────────────────────
+  doc.setFillColor(...BR.dark); doc.rect(0,0,W,H,'F');
+  // Decorative orange rectangle top-right
+  doc.setFillColor(...BR.orange); doc.rect(W-60,0,60,6,'F');
+  doc.setFillColor(200,86,26,0.15); doc.rect(W-80,0,80,H,'F');
+  // Bottom orange bar
+  doc.setFillColor(...BR.orange); doc.rect(0,H-12,W,12,'F');
+  // Brand mark
+  doc.setTextColor(...BR.orange); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('MINDFULCLICKS', M, 28);
+  doc.setTextColor(...BR.muted); doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('AI CONTENT ENGINE', M, 36);
+  // FREE RESOURCE badge
+  doc.setFillColor(...BR.orange); doc.roundedRect(M,58,36,9,2,2,'F');
+  doc.setTextColor(...BR.white); doc.setFontSize(7); doc.setFont('helvetica','bold');
+  doc.text('FREE RESOURCE', M+18, 64, {align:'center'});
+  // Title
+  doc.setTextColor(...BR.white); doc.setFont('helvetica','bold');
+  const titleLines = doc.splitTextToSize(i.mg, CW-30);
+  let titleY = 80;
+  titleLines.forEach((l,li)=>{
+    const sz = li===0?22:18; doc.setFontSize(sz);
+    doc.text(l, M, titleY); titleY+=sz===22?12:10;
   });
+  // Divider
+  doc.setFillColor(...BR.orange); doc.rect(M, titleY+4, 40, 1.5,'F');
+  // Author / company
+  doc.setTextColor(...BR.muted); doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text('By '+i.co, M, titleY+14);
+  doc.text(new Date().getFullYear().toString(), M, titleY+22);
+  // Footer text
+  doc.setTextColor(...BR.white); doc.setFontSize(8);
+  doc.text(i.co+' · All rights reserved', M, H-5);
+  doc.text('mindfulclicks.com.au', W-M, H-5, {align:'right'});
+
+  // ── CONTENT PAGES ───────────────────────────────────────────────────
+  doc.addPage();
+  doc.setFillColor(...BR.cream); doc.rect(0,0,W,H,'F');
+  pdfHeader(doc,W,H,i.co,'Lead Magnet',i.mg.substring(0,55)+(i.mg.length>55?'…':''));
+  let y=54; let pageCount=2;
+
+  const lines = D.data.leadmagnet.split('\n');
+  for(let li=0;li<lines.length;li++){
+    const line=lines[li];
+    // Page overflow
+    if(y>H-18){
+      pdfFooter(doc,W,H,i.co,i.sv,pageCount,'?'); doc.addPage(); pageCount++;
+      doc.setFillColor(...BR.cream); doc.rect(0,0,W,H,'F');
+      pdfHeader(doc,W,H,i.co,'Lead Magnet',i.mg.substring(0,55)+(i.mg.length>55?'…':''));
+      y=54;
+    }
+    if(/^## /.test(line)){
+      y+=4;
+      // Section header background
+      doc.setFillColor(...BR.dark2); doc.rect(M-2,y-5,CW+4,13,'F');
+      doc.setFillColor(...BR.orange); doc.rect(M-2,y-5,3,13,'F');
+      doc.setTextColor(...BR.orange); doc.setFontSize(10); doc.setFont('helvetica','bold');
+      doc.text(line.replace(/^## /,'').toUpperCase(), M+4, y+3);
+      y+=14; doc.setTextColor(...BR.dark);
+    } else if(/^### /.test(line)){
+      y+=3;
+      doc.setTextColor(...BR.orange); doc.setFontSize(9); doc.setFont('helvetica','bold');
+      doc.text(line.replace(/^### /,''), M, y); y+=7; doc.setTextColor(...BR.dark);
+    } else if(/^[-*•] /.test(line)){
+      doc.setFontSize(9.5); doc.setFont('helvetica','normal'); doc.setTextColor(...BR.dark);
+      const bullet = line.replace(/^[-*•] /,'');
+      const wrapped = doc.splitTextToSize(bullet, CW-8);
+      doc.setFillColor(...BR.orange); doc.rect(M, y-2.5, 1.5, 1.5,'F');
+      wrapped.forEach((l,wi)=>{
+        if(y>H-18){pdfFooter(doc,W,H,i.co,i.sv,pageCount,'?');doc.addPage();pageCount++;doc.setFillColor(...BR.cream);doc.rect(0,0,W,H,'F');pdfHeader(doc,W,H,i.co,'Lead Magnet','');y=54;}
+        doc.text(l, M+5, y+(wi===0?0:wi*5.2)); 
+      }); y+=wrapped.length*5.2+2;
+    } else if(line.trim()){
+      doc.setFontSize(9.5); doc.setFont('helvetica','normal'); doc.setTextColor(...BR.dark);
+      const wrapped = doc.splitTextToSize(line, CW);
+      wrapped.forEach((l)=>{
+        if(y>H-18){pdfFooter(doc,W,H,i.co,i.sv,pageCount,'?');doc.addPage();pageCount++;doc.setFillColor(...BR.cream);doc.rect(0,0,W,H,'F');pdfHeader(doc,W,H,i.co,'Lead Magnet','');y=54;}
+        doc.text(l,M,y); y+=5.5;
+      }); y+=2;
+    }
+  }
+
+  // Fix footers now we know page count
   const tot=doc.getNumberOfPages();
-  for(let p=1;p<=tot;p++){doc.setPage(p);doc.setFillColor(200,86,26);doc.rect(0,H-8,W,8,'F');doc.setTextColor(255,255,255);doc.setFontSize(7);doc.text(i.co+' · '+i.sv,M,H-3);doc.text('mindfulclicks.com.au',W-M,H-3,{align:'right'});if(p>1)doc.text(String(p),W/2,H-3,{align:'center'});}
-  doc.save(`${i.co.replace(/\s/g,'-')}-Lead-Magnet.pdf`); toast('PDF downloaded');
+  for(let p=2;p<=tot;p++){doc.setPage(p); pdfFooter(doc,W,H,i.co,i.sv,p,tot);}
+  doc.save(`${i.co.replace(/\s/g,'-')}-Lead-Magnet.pdf`); toast('PDF downloaded ✓');
 }
 
 async function dlSec(s) {
   if (!D.data[s]) { toast('Generate content first','err'); return; }
-  toast('Preparing PDF...');
+  toast('Building branded PDF...');
   const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
-  const i=I(); const W=210,H=297,M=20,CW=W-M*2;
+  const i=I(); const W=210,H=297,M=16,CW=W-M*2;
   const titles={emails:'10-Email Sequence',linkedin:'LinkedIn Posts',meta:'Meta Ad Copy',newsletter:'Newsletter',leadmagnet:'Lead Magnet'};
-  doc.setFillColor(26,25,22); doc.rect(0,0,W,38,'F'); doc.setFillColor(200,86,26); doc.rect(0,38,W,2,'F');
-  doc.setTextColor(200,86,26); doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.text(i.co.toUpperCase()+' · AI CONTENT ENGINE',M,14);
-  doc.setTextColor(245,240,232); doc.setFontSize(16); doc.text(titles[s]||s,M,28);
-  let y=50; doc.setFillColor(245,240,232); doc.rect(0,40,W,H-40,'F'); doc.setTextColor(26,25,22);
+  const title=titles[s]||s;
+
+  // COVER
+  doc.setFillColor(...BR.dark); doc.rect(0,0,W,H,'F');
+  doc.setFillColor(...BR.orange); doc.rect(0,H-12,W,12,'F');
+  doc.setFillColor(200,86,26,0.08); doc.rect(W-70,0,70,H,'F');
+  doc.setTextColor(...BR.orange); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('MINDFULCLICKS · AI CONTENT ENGINE', M, 28);
+  doc.setFillColor(...BR.orange); doc.rect(M,36,32,1.5,'F');
+  doc.setTextColor(...BR.white); doc.setFontSize(22); doc.setFont('helvetica','bold');
+  doc.text(title, M, 52);
+  doc.setTextColor(...BR.muted); doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text(i.co+' · '+i.sv, M, 63);
+  doc.text(new Date().toLocaleDateString('en-AU',{year:'numeric',month:'long'}), M, 72);
+  doc.setTextColor(...BR.white); doc.setFontSize(8);
+  doc.text(i.co+' · All rights reserved', M, H-5);
+  doc.text('mindfulclicks.com.au', W-M, H-5, {align:'right'});
+
+  // CONTENT PAGES
+  doc.addPage();
+  doc.setFillColor(...BR.cream); doc.rect(0,0,W,H,'F');
+  pdfHeader(doc,W,H,i.co,title,i.co+' · '+new Date().toLocaleDateString('en-AU',{month:'short',year:'numeric'}));
+  let y=54; let pageCount=2;
+
   D.data[s].split('\n').forEach(line=>{
-    if(y>H-M){doc.addPage();doc.setFillColor(245,240,232);doc.rect(0,0,W,H,'F');doc.setTextColor(26,25,22);y=M;}
-    if(/^---/.test(line)||/^## /.test(line)){y+=4;doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(200,86,26);doc.text(line.replace(/---/g,'').replace(/^## /,'').trim().substring(0,80),M,y);y+=7;doc.setTextColor(26,25,22);}
-    else if(line.trim()){doc.setFontSize(9);doc.setFont('helvetica','normal');doc.splitTextToSize(line,CW).forEach(l=>{if(y>H-M){doc.addPage();doc.setFillColor(245,240,232);doc.rect(0,0,W,H,'F');doc.setTextColor(26,25,22);y=M;}doc.text(l,M,y);y+=5;});y+=1;}
+    if(y>H-18){pdfFooter(doc,W,H,i.co,i.sv,pageCount,'?');doc.addPage();pageCount++;doc.setFillColor(...BR.cream);doc.rect(0,0,W,H,'F');pdfHeader(doc,W,H,i.co,title,'');y=54;}
+    if(/^---(?!END)/.test(line)||/^## /.test(line)){
+      y+=3;
+      const lbl=line.replace(/---/g,'').replace(/^## /,'').trim().substring(0,80);
+      if(!lbl) return;
+      doc.setFillColor(...BR.dark2); doc.rect(M-2,y-5,CW+4,13,'F');
+      doc.setFillColor(...BR.orange); doc.rect(M-2,y-5,3,13,'F');
+      doc.setTextColor(...BR.orange); doc.setFontSize(9.5); doc.setFont('helvetica','bold');
+      doc.text(lbl.toUpperCase(),M+4,y+3); y+=14; doc.setTextColor(...BR.dark);
+    } else if(/^(DAY|TYPE|FORMULA|SUBJECT|PREVIEW|VARIANT|FORMULA|HOOK LINE|PRIMARY TEXT|HEADLINE|BEST FOR|CTA):/i.test(line)){
+      doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(...BR.muted);
+      doc.text(line.substring(0,CW/5*4), M, y); y+=5.5; doc.setTextColor(...BR.dark);
+    } else if(line.trim()){
+      doc.setFontSize(9.5); doc.setFont('helvetica','normal'); doc.setTextColor(...BR.dark);
+      doc.splitTextToSize(line,CW).forEach(l=>{
+        if(y>H-18){pdfFooter(doc,W,H,i.co,i.sv,pageCount,'?');doc.addPage();pageCount++;doc.setFillColor(...BR.cream);doc.rect(0,0,W,H,'F');pdfHeader(doc,W,H,i.co,title,'');y=54;}
+        doc.text(l,M,y); y+=5.5;
+      }); y+=1.5;
+    }
   });
-  doc.save(`${i.co.replace(/\s/g,'-')}-${(titles[s]||s).replace(/\s/g,'-')}.pdf`); toast('PDF downloaded');
+
+  const tot=doc.getNumberOfPages();
+  for(let p=2;p<=tot;p++){doc.setPage(p); pdfFooter(doc,W,H,i.co,i.sv,p,tot);}
+  doc.save(`${i.co.replace(/\s/g,'-')}-${title.replace(/\s/g,'-')}.pdf`); toast('PDF downloaded ✓');
 }
 
 async function dlAll() {
