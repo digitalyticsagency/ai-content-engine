@@ -364,10 +364,8 @@ body { background: var(--cream); color: var(--dark); font-family: 'DM Sans', san
     </button>
   </div>
   <div class="nav-right">
-    <div class="api-dot" id="adot"></div>
-    <span class="api-label" id="albl">No key</span>
-    <input type="password" class="key-inp" id="keyf" placeholder="sk-ant-api03-..." oninput="chkKey()">
-    <button class="key-btn" onclick="saveKey()">Save key</button>
+    <div class="api-dot on" id="adot"></div>
+    <span class="api-label" id="albl">API Ready</span>
   </div>
 </nav>
 
@@ -609,22 +607,8 @@ body { background: var(--cream); color: var(--dark); font-family: 'DM Sans', san
 <div class="toast-wrap" id="tw"></div>
 
 <script>
-const D = { key: localStorage.getItem('mc_k') || '', data: {}, drv: null };
-
-window.addEventListener('load', () => {
-  if (D.key) { document.getElementById('keyf').value = D.key; setKey(true); }
-});
-
-function chkKey() { setKey(document.getElementById('keyf').value.trim().length > 20); }
-function saveKey() {
-  const v = document.getElementById('keyf').value.trim();
-  if (!v) { toast('Enter your API key', 'err'); return; }
-  D.key = v; localStorage.setItem('mc_k', v); setKey(true); toast('API key saved');
-}
-function setKey(ok) {
-  document.getElementById('adot').className = 'api-dot' + (ok ? ' on' : '');
-  document.getElementById('albl').textContent = ok ? 'API ready' : 'No key';
-}
+const D = { data: {}, drv: null };
+const PROXY_URL = 'https://withered-pine-933a.digitalyticsagency.workers.dev/';
 
 function pg(id, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
@@ -639,13 +623,11 @@ function I() {
 }
 
 async function api(prompt, sys) {
-  const k = D.key || document.getElementById('keyf').value.trim();
-  if (!k) throw new Error('No API key — enter your key in the top bar');
   const body = { model:'claude-sonnet-4-20250514', max_tokens:4000, messages:[{role:'user',content:prompt}] };
   if (sys) body.system = sys;
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
+  const r = await fetch(PROXY_URL, {
     method:'POST',
-    headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01'},
+    headers:{'Content-Type':'application/json'},
     body:JSON.stringify(body)
   });
   if (!r.ok) { const e = await r.json(); throw new Error(e.error?.message || 'API error ' + r.status); }
@@ -675,8 +657,6 @@ function buildProg() {
 function st(id, state) { const el=document.getElementById(id); if(el) el.className='ps '+state; }
 
 async function genAll() {
-  const k = D.key || document.getElementById('keyf').value.trim();
-  if (!k) { toast('Enter your Anthropic API key first','err'); document.getElementById('keyf').focus(); return; }
   const btn = document.getElementById('genbtn');
   btn.classList.add('loading'); btn.disabled = true;
   buildProg();
