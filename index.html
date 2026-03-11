@@ -1,0 +1,1058 @@
+<div id="mc-engine-root">
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root {
+  --cream:   #F5F0E8;
+  --cream2:  #EDE8DE;
+  --dark:    #1A1916;
+  --dark2:   #252320;
+  --orange:  #C8561A;
+  --sage:    #6B7D5F;
+  --muted:   #8A8070;
+  --border:  #DDD5C5;
+  --card:    #FDFAF3;
+  --green:   #4A7C59;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--cream); color: var(--dark); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--cream2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* NAV */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(245,240,232,0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  height: 56px; display: flex; align-items: center;
+  padding: 0 24px; gap: 0;
+}
+.nav-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px; font-weight: 700; color: var(--dark);
+  margin-right: 32px; white-space: nowrap; flex-shrink: 0;
+}
+.nav-brand span { color: var(--orange); }
+.nav-tabs { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.ntab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 13px; border-radius: 7px;
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  white-space: nowrap; border: none; background: transparent;
+  color: var(--muted); font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+.ntab:hover { background: var(--cream2); color: var(--dark); }
+.ntab.active { background: var(--dark); color: #fff; }
+.nav-right { display: flex; align-items: center; gap: 10px; margin-left: 20px; flex-shrink: 0; }
+.api-dot { width: 6px; height: 6px; border-radius: 50%; background: #bbb; flex-shrink: 0; transition: background 0.3s; }
+.api-dot.on { background: #5BA571; box-shadow: 0 0 0 3px rgba(91,165,113,0.2); animation: blink 2.4s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.api-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.key-inp {
+  width: 185px; padding: 6px 10px; border-radius: 7px;
+  background: rgba(0,0,0,0.05); border: 1px solid var(--border);
+  color: var(--dark); font-family: 'DM Mono', monospace; font-size: 11px;
+  transition: all 0.2s;
+}
+.key-inp:focus { outline: none; border-color: var(--orange); background: #fff; }
+.key-btn {
+  padding: 6px 13px; border-radius: 7px;
+  background: var(--dark); border: none; color: #fff;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: opacity 0.2s;
+}
+.key-btn:hover { opacity: 0.8; }
+
+/* LAYOUT */
+.shell { display: flex; min-height: calc(100vh - 56px); }
+.sidebar {
+  width: 252px; flex-shrink: 0;
+  background: var(--dark2);
+  border-right: 1px solid rgba(255,255,255,0.04);
+  padding: 18px 0;
+  position: sticky; top: 56px;
+  height: calc(100vh - 56px); overflow-y: auto;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sb-lbl {
+  font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
+  font-weight: 600; color: rgba(255,255,255,0.18); padding: 12px 18px 5px;
+}
+.sb-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 18px; cursor: pointer; transition: all 0.15s;
+  border: none; background: transparent; width: 100%;
+  text-align: left; font-family: 'DM Sans', sans-serif;
+  border-left: 2px solid transparent; color: rgba(255,255,255,0.4);
+}
+.sb-btn:hover { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.65); }
+.sb-btn.on { background: rgba(200,86,26,0.09); border-left-color: var(--orange); color: #fff; }
+.sb-ic {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sb-btn.on .sb-ic { background: rgba(200,86,26,0.18); }
+.sb-txt { font-size: 13px; font-weight: 500; }
+.sb-ok {
+  margin-left: auto; font-size: 9px; font-weight: 700;
+  background: var(--green); color: #fff;
+  padding: 2px 7px; border-radius: 20px; display: none;
+}
+.sb-sep { height: 1px; background: rgba(255,255,255,0.05); margin: 8px 0; }
+
+/* MAIN */
+.main { flex: 1; min-width: 0; padding: 36px 40px; max-width: 900px; }
+.page { display: none; }
+.page.on { display: block; }
+
+/* TYPOGRAPHY */
+.eyebrow { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; color: var(--orange); margin-bottom: 8px; }
+.ptitle { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; line-height: 1.1; margin-bottom: 10px; }
+.psub { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 540px; margin-bottom: 28px; }
+
+/* FORM PANEL */
+.panel { background: var(--dark); border-radius: 13px; padding: 26px; margin-bottom: 22px; }
+.phead { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.pic { width: 38px; height: 38px; border-radius: 9px; background: rgba(200,86,26,0.14); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.peyebrow { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; color: rgba(255,255,255,0.28); margin-bottom: 3px; }
+.ptitle2 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: #fff; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.fg.full { grid-column: 1/-1; }
+.flbl { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+.fi, .fs, .ft {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 8px; padding: 10px 12px; color: #fff;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; transition: all 0.18s;
+}
+.fi:focus, .fs:focus, .ft:focus { outline: none; border-color: rgba(200,86,26,0.55); background: rgba(200,86,26,0.05); }
+.fs option { background: var(--dark2); color: #fff; }
+.ft { resize: vertical; min-height: 85px; line-height: 1.6; }
+.fi::placeholder, .ft::placeholder { color: rgba(255,255,255,0.16); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 11px 22px; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.18s; border: none; white-space: nowrap;
+}
+.btn-p { background: var(--orange); color: #fff; }
+.btn-p:hover { background: #B84C16; }
+.btn-d { background: var(--dark); color: #fff; }
+.btn-d:hover { background: #2A2724; }
+.btn-o { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.btn-o:hover { border-color: var(--dark); color: var(--dark); }
+.btn-s { padding: 6px 12px; font-size: 11px; border-radius: 6px; }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.spin { width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff; animation: rot 0.7s linear infinite; display: none; }
+@keyframes rot { to { transform: rotate(360deg); } }
+.btn.loading .spin { display: block; }
+.btn.loading .bl::after { content: '...'; }
+
+/* PROGRESS */
+.prog-wrap { background: var(--dark); border-radius: 13px; padding: 26px; display: none; margin-bottom: 22px; }
+.prog-wrap.show { display: block; }
+.prog-t { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.prog-s { font-size: 12px; color: rgba(255,255,255,0.28); margin-bottom: 18px; }
+.prog-list { display: flex; flex-direction: column; gap: 7px; }
+.ps {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 13px; border-radius: 8px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.04); transition: all 0.22s;
+}
+.ps.active { background: rgba(200,86,26,0.07); border-color: rgba(200,86,26,0.22); }
+.ps.done { background: rgba(74,124,89,0.07); border-color: rgba(74,124,89,0.18); }
+.ps-ic { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ps.active .ps-ic { background: rgba(200,86,26,0.18); }
+.ps.done .ps-ic { background: rgba(74,124,89,0.18); }
+.ps-lbl { font-size: 13px; color: rgba(255,255,255,0.38); transition: color 0.22s; }
+.ps.active .ps-lbl { color: #fff; font-weight: 500; }
+.ps.done .ps-lbl { color: rgba(255,255,255,0.52); }
+.ps-chk { margin-left: auto; opacity: 0; transition: opacity 0.22s; }
+.ps.done .ps-chk { opacity: 1; }
+
+/* TALLY */
+.tally { display: flex; background: var(--dark); border-radius: 11px; overflow: hidden; margin-bottom: 18px; }
+.tcell { flex: 1; padding: 16px 14px; text-align: center; border-right: 1px solid rgba(255,255,255,0.05); }
+.tcell:last-child { border-right: none; }
+.tnum { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: var(--orange); display: block; }
+.tlbl { font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-top: 2px; }
+
+/* SECTION HEAD */
+.shead { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 10px; }
+.sactions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 60px 20px; border: 1.5px dashed var(--border); border-radius: 13px; }
+.empty-ic { width: 44px; height: 44px; border-radius: 10px; background: var(--cream2); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+.empty-t { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.empty-s { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* OUTPUT CARDS */
+.ocard { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; animation: up 0.32s cubic-bezier(0.22,1,0.36,1) both; margin-bottom: 14px; }
+@keyframes up { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+.ocard:last-child { margin-bottom: 0; }
+.ocard-h { display: flex; align-items: center; justify-content: space-between; padding: 13px 17px; background: var(--dark); cursor: pointer; gap: 10px; }
+.ocard-l { display: flex; align-items: center; gap: 9px; }
+.chip { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 8px; border-radius: 20px; flex-shrink: 0; }
+.c-click { background: rgba(200,86,26,0.2); color: #D87040; }
+.c-reply { background: rgba(107,125,95,0.2); color: #8BA870; }
+.c-li    { background: rgba(10,102,194,0.12); color: #70B0E8; }
+.c-nl    { background: rgba(184,150,42,0.15); color: #D0A850; }
+.c-pdf   { background: rgba(155,58,42,0.15); color: #D07060; }
+.ocard-title { font-size: 13px; font-weight: 600; color: #fff; }
+.ocard-r { display: flex; gap: 6px; align-items: center; }
+.tog { color: rgba(255,255,255,0.28); transition: transform 0.22s; flex-shrink: 0; }
+.ocard.col .tog { transform: rotate(-90deg); }
+.ocard-b { padding: 18px; }
+.ocard.col .ocard-b { display: none; }
+
+/* EMAIL DISPLAY */
+.e-block { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.e-bar { background: var(--cream2); padding: 10px 13px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
+.e-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.e-subj-row { padding: 10px 13px; border-bottom: 1px solid var(--border); }
+.e-subj-lbl { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+.e-subj-val { font-size: 14px; font-weight: 700; color: var(--dark); }
+.e-prev-val { font-size: 11px; color: var(--muted); margin-top: 2px; padding-bottom: 2px; }
+.e-body { padding: 13px; font-size: 13px; line-height: 1.85; color: var(--dark); white-space: pre-wrap; }
+.e-ps { padding: 0 13px 11px; font-size: 12px; color: var(--muted); font-style: italic; }
+
+/* LINKEDIN */
+.li-card { background: #fff; border: 1px solid #D5DAE5; border-radius: 9px; overflow: hidden; margin-bottom: 13px; animation: up 0.32s ease both; }
+.li-card:last-child { margin-bottom: 0; }
+.li-vbar { padding: 7px 13px; background: rgba(200,86,26,0.04); border-bottom: 1px solid rgba(200,86,26,0.1); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--orange); }
+.li-head { padding: 11px 13px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #EEF0F5; }
+.li-av { width: 36px; height: 36px; border-radius: 50%; background: var(--dark); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+.li-name { font-size: 13px; font-weight: 600; color: #1A1A2E; }
+.li-role { font-size: 11px; color: #888; }
+.li-body { padding: 12px 13px; font-size: 13px; line-height: 1.8; color: #1A1A2E; white-space: pre-wrap; }
+.li-tags { padding: 0 13px 11px; font-size: 12px; color: #0A66C2; }
+.li-foot { padding: 9px 13px; border-top: 1px solid #EEF0F5; display: flex; gap: 18px; }
+.li-act { font-size: 12px; color: #666; font-weight: 500; }
+
+/* META */
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+.meta-card { border: 1px solid #D5DAE5; border-radius: 9px; overflow: hidden; background: #fff; animation: up 0.32s ease both; }
+.meta-img { height: 170px; background: var(--dark); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.meta-img-ov { position: absolute; inset: 0; background: radial-gradient(ellipse 65% 65% at 25% 30%, rgba(200,86,26,0.2) 0%, transparent 65%); }
+.meta-img-txt { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 900; color: #fff; text-align: center; padding: 18px; line-height: 1.2; position: relative; z-index: 1; }
+.meta-bd { padding: 12px 13px; }
+.meta-src { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.meta-ftag { display: inline-block; margin-bottom: 7px; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; background: var(--cream2); color: var(--muted); }
+.meta-hl { font-size: 14px; font-weight: 700; color: #1A1A2E; margin-bottom: 5px; }
+.meta-desc { font-size: 12px; color: #555; line-height: 1.5; margin-bottom: 9px; }
+.meta-cta { display: inline-block; padding: 4px 13px; background: #0866FF; color: #fff; border-radius: 5px; font-size: 12px; font-weight: 600; margin-bottom: 9px; }
+.meta-tgt { font-size: 11px; color: #999; }
+
+/* NEWSLETTER */
+.nl-wrap { border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; animation: up 0.32s ease both; }
+.nl-top { background: var(--dark); padding: 22px 26px; text-align: center; }
+.nl-brand { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: #fff; }
+.nl-brand span { color: var(--orange); }
+.nl-subj { font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 5px; }
+.nl-prev { font-size: 11px; color: rgba(255,255,255,0.25); margin-top: 3px; }
+.nl-body { padding: 26px 30px; font-size: 14px; line-height: 1.85; color: #2A2520; }
+.nl-body h2 { font-family: 'Playfair Display', serif; font-size: 19px; color: var(--dark); margin: 20px 0 10px; }
+.nl-body p { margin-bottom: 13px; }
+.nl-foot { padding: 12px 26px; background: var(--cream2); border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); text-align: center; }
+
+/* LEAD MAGNET */
+.lm-doc { border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; animation: up 0.32s ease both; }
+.lm-cov { background: var(--dark); padding: 48px 36px; text-align: center; position: relative; overflow: hidden; }
+.lm-cov::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(200,86,26,0.13) 0%, transparent 65%); }
+.lm-badge { display: inline-block; position: relative; z-index: 1; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 3px 13px; border-radius: 20px; background: rgba(200,86,26,0.18); border: 1px solid rgba(200,86,26,0.3); color: var(--orange); margin-bottom: 16px; }
+.lm-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; color: #fff; line-height: 1.2; margin-bottom: 9px; position: relative; z-index: 1; }
+.lm-sub { font-size: 13px; color: rgba(255,255,255,0.38); position: relative; z-index: 1; }
+.lm-sec { padding: 22px 30px; border-bottom: 1px solid var(--border); }
+.lm-sec:last-child { border-bottom: none; }
+.lm-sec h3 { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; margin-bottom: 9px; color: var(--dark); }
+.lm-sec p, .lm-sec li { font-size: 13px; line-height: 1.8; color: #333; margin-bottom: 7px; }
+.lm-sec ul { padding-left: 17px; }
+
+/* MODAL */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+.overlay.open { display: flex; }
+.modal { background: var(--dark2); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 30px; max-width: 420px; width: 90%; animation: minIn 0.28s cubic-bezier(0.22,1,0.36,1); position: relative; }
+@keyframes minIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+.mod-t { font-family: 'Playfair Display', serif; font-size: 21px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.mod-s { font-size: 13px; color: rgba(255,255,255,0.38); line-height: 1.65; margin-bottom: 20px; }
+.mod-x { position: absolute; top: 14px; right: 16px; background: none; border: none; color: rgba(255,255,255,0.28); font-size: 17px; cursor: pointer; transition: color 0.18s; line-height: 1; }
+.mod-x:hover { color: #fff; }
+.mod-inf { padding: 13px 15px; background: rgba(200,86,26,0.06); border: 1px solid rgba(200,86,26,0.14); border-radius: 8px; margin-bottom: 15px; }
+.mod-inf p { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.7; }
+.mod-inf strong { color: var(--orange); }
+.mod-actions { display: flex; gap: 7px; margin-top: 18px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* TOAST */
+.toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 999; display: flex; flex-direction: column; gap: 7px; }
+.toast { background: var(--dark2); border: 1px solid rgba(255,255,255,0.09); border-radius: 9px; padding: 11px 15px; color: #fff; font-size: 13px; display: flex; align-items: center; gap: 9px; animation: up 0.28s cubic-bezier(0.22,1,0.36,1); min-width: 220px; max-width: 340px; box-shadow: 0 6px 24px rgba(0,0,0,0.32); }
+.toast.ok  { border-color: rgba(74,124,89,0.3); }
+.toast.err { border-color: rgba(155,58,42,0.3); }
+.tdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.toast.ok  .tdot { background: #5BA571; }
+.toast.err .tdot { background: #C86050; }
+
+.gen-row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
+.gen-hint { font-size: 12px; color: var(--muted); max-width: 320px; line-height: 1.5; }
+.exp-row { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 22px; }
+.btn-ok { background: var(--green) !important; color: #fff !important; }
+
+@media(max-width:900px) { .sidebar{display:none} .main{padding:22px 16px} .fgrid{grid-template-columns:1fr} .meta-grid{grid-template-columns:1fr} .tally{flex-wrap:wrap} }
+@media(max-width:600px) { .nav-brand{font-size:14px;margin-right:14px} .key-inp,.key-btn{display:none} }
+</style>
+
+<style>
+/* Elementor isolation: reset WP/Elementor interference inside our root */
+#mc-engine-root, #mc-engine-root * {
+  box-sizing: border-box;
+}
+#mc-engine-root .nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+/* Override Elementor link styles */
+#mc-engine-root a {
+  text-decoration: none !important;
+  color: inherit;
+}
+/* Override WP body margins */
+#mc-engine-root .shell {
+  margin: 0;
+}
+</style>
+
+<nav class="nav">
+  <div class="nav-brand">Mindful<span>Clicks</span></div>
+  <div class="nav-tabs">
+    <button class="ntab active" onclick="pg('generate',this)">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Generate
+    </button>
+    <button class="ntab" onclick="pg('emails',this)">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M1 4.5l6 4 6-4" stroke="currentColor" stroke-width="1.5"/></svg>
+      Email Sequence
+    </button>
+    <button class="ntab" onclick="pg('linkedin',this)">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 6v4.5M3.5 4v.01M7 10.5V8a1.75 1.75 0 013.5 0v2.5M7 6v4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      LinkedIn
+    </button>
+    <button class="ntab" onclick="pg('meta',this)">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9.5V7a2 2 0 014 0v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="5.5" cy="4.5" r="0.75" fill="currentColor"/></svg>
+      Meta Ads
+    </button>
+    <button class="ntab" onclick="pg('newsletter',this)">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M2 3.5h10v8a1 1 0 01-1 1H3a1 1 0 01-1-1v-8z" stroke="currentColor" stroke-width="1.5"/><path d="M5 3.5v-1a1 1 0 011-1h2a1 1 0 011 1v1M4.5 7h5M4.5 9.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Newsletter
+    </button>
+    <button class="ntab" onclick="pg('leadmagnet',this)">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3.5 1h7l2.5 2.5v9a1 1 0 01-1 1h-9a1 1 0 01-1-1V2a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v4h4M4.5 8h5M4.5 10.5h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Lead Magnet
+    </button>
+  </div>
+  <div class="nav-right">
+    <div class="api-dot" id="adot"></div>
+    <span class="api-label" id="albl">No key</span>
+    <input type="password" class="key-inp" id="keyf" placeholder="sk-ant-api03-..." oninput="chkKey()">
+    <button class="key-btn" onclick="saveKey()">Save key</button>
+  </div>
+</nav>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-lbl">Generate</div>
+    <button class="sb-btn on" onclick="pg('generate',null);sb(this)">
+      <div class="sb-ic"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="rgba(255,255,255,0.5)" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+      <span class="sb-txt">Content Hub</span>
+    </button>
+    <div class="sb-sep"></div>
+    <div class="sb-lbl">Assets</div>
+    <button class="sb-btn" onclick="pg('emails',null);sb(this)">
+      <div class="sb-ic"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="8" rx="1.5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/><path d="M1 4.5l6 4 6-4" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/></svg></div>
+      <span class="sb-txt">10-Email Sequence</span>
+      <span class="sb-ok" id="bge">Done</span>
+    </button>
+    <button class="sb-btn" onclick="pg('linkedin',null);sb(this)">
+      <div class="sb-ic"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/><path d="M3.5 6v4.5M3.5 4v.01M7 10.5V8a1.75 1.75 0 013.5 0v2.5M7 6v4.5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <span class="sb-txt">LinkedIn Posts</span>
+      <span class="sb-ok" id="bgl">Done</span>
+    </button>
+    <button class="sb-btn" onclick="pg('meta',null);sb(this)">
+      <div class="sb-ic"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/><path d="M3.5 9.5V7a2 2 0 014 0v2.5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/><circle cx="5.5" cy="4.5" r="0.75" fill="rgba(255,255,255,0.5)"/></svg></div>
+      <span class="sb-txt">Meta Ad Creative</span>
+      <span class="sb-ok" id="bgm">Done</span>
+    </button>
+    <button class="sb-btn" onclick="pg('newsletter',null);sb(this)">
+      <div class="sb-ic"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 3.5h10v8a1 1 0 01-1 1H3a1 1 0 01-1-1v-8z" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/><path d="M5 3.5v-1a1 1 0 011-1h2a1 1 0 011 1v1M4.5 7h5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <span class="sb-txt">Newsletter</span>
+      <span class="sb-ok" id="bgn">Done</span>
+    </button>
+    <button class="sb-btn" onclick="pg('leadmagnet',null);sb(this)">
+      <div class="sb-ic"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3.5 1h7l2.5 2.5v9a1 1 0 01-1 1h-9a1 1 0 01-1-1V2a1 1 0 011-1z" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/><path d="M8 1v4h4M4.5 8h5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <span class="sb-txt">Lead Magnet PDF</span>
+      <span class="sb-ok" id="bgp">Done</span>
+    </button>
+    <div class="sb-sep"></div>
+    <div class="sb-lbl">Export</div>
+    <button class="sb-btn" onclick="dlAll()">
+      <div class="sb-ic"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4.5 6.5l2.5 2.5 2.5-2.5M2 11v1.5a.5.5 0 00.5.5h9a.5.5 0 00.5-.5V11" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="sb-txt">Download All PDFs</span>
+    </button>
+    <button class="sb-btn" onclick="openDrive()">
+      <div class="sb-ic"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM7 4.5v3.5l2.5 1.5" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <span class="sb-txt">Save to Google Drive</span>
+    </button>
+  </aside>
+
+  <main class="main">
+
+    <!-- GENERATE -->
+    <div class="page on" id="page-generate">
+      <div class="eyebrow">AI Content Engine</div>
+      <h1 class="ptitle">Generate Your Full<br>B2B Acquisition Kit</h1>
+      <p class="psub">Enter your business details. Claude AI generates a complete set of world-class marketing assets — one click.</p>
+
+      <div class="panel">
+        <div class="phead">
+          <div class="pic">
+            <svg width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="var(--orange)" stroke-width="1.4"/><path d="M8 5v3.5l2.5 1.5" stroke="var(--orange)" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <div class="peyebrow">Step 1</div>
+            <div class="ptitle2">Your Business and ICP</div>
+          </div>
+        </div>
+        <div class="fgrid">
+          <div class="fg"><label class="flbl">Company name</label><input class="fi" id="i-co" value="MindfulClicks" placeholder="e.g. MindfulClicks"></div>
+          <div class="fg"><label class="flbl">Your service</label><input class="fi" id="i-sv" value="B2B SaaS Client Acquisition System"></div>
+          <div class="fg"><label class="flbl">ICP job titles</label><input class="fi" id="i-ti" value="CEO, CMO, Head of Growth"></div>
+          <div class="fg"><label class="flbl">ICP industry</label><input class="fi" id="i-in" value="B2B SaaS, Software"></div>
+          <div class="fg"><label class="flbl">ICP company size</label><input class="fi" id="i-sz" value="11–200 employees, $1M–$20M ARR"></div>
+          <div class="fg"><label class="flbl">Main pain point</label><input class="fi" id="i-pa" value="Plateaued at $3M–$15M ARR, struggling to scale pipeline"></div>
+          <div class="fg"><label class="flbl">Key result you deliver</label><input class="fi" id="i-re" value="Predictable B2B pipeline with 10x monthly ICP touchpoints"></div>
+          <div class="fg"><label class="flbl">Proof / case study</label><input class="fi" id="i-pr" value="Helped SaaS client grow from $3M to $8M ARR in 12 months"></div>
+          <div class="fg full"><label class="flbl">Anchor content — core message</label>
+            <textarea class="ft" id="i-an" rows="4">Most B2B SaaS companies plateau at $3M–$15M ARR not because their product is bad, but because they have no systematic way to reach their ICP at scale. The solution is a 4-pillar acquisition system combining data-driven outbound, AI-personalized email sequences, LinkedIn social selling, and a weekly content machine — creating brand omnipresence so your ICP sees you 10 times per month across every channel.</textarea>
+          </div>
+          <div class="fg"><label class="flbl">Tone</label>
+            <select class="fs" id="i-to">
+              <option value="authoritative and direct">Authoritative and direct</option>
+              <option value="warm and consultative">Warm and consultative</option>
+              <option value="provocative and pattern-interrupting">Provocative and pattern-interrupting</option>
+              <option value="data-driven and analytical">Data-driven and analytical</option>
+              <option value="storytelling and empathetic">Storytelling and empathetic</option>
+            </select>
+          </div>
+          <div class="fg"><label class="flbl">Lead magnet title</label><input class="fi" id="i-mg" value="The B2B SaaS Pipeline Playbook: From $3M to $30M ARR"></div>
+        </div>
+      </div>
+
+      <div class="gen-row">
+        <button class="btn btn-p" id="genbtn" onclick="genAll()">
+          <div class="spin"></div>
+          <span class="bl">Generate all assets with AI</span>
+        </button>
+        <span class="gen-hint">10 emails, 3 LinkedIn posts, 5 Meta ads, newsletter and lead magnet PDF</span>
+      </div>
+
+      <div class="prog-wrap" id="progwrap">
+        <div class="prog-t">Generating your content assets</div>
+        <div class="prog-s">Claude AI is writing world-class marketing copy</div>
+        <div class="prog-list" id="proglist"></div>
+      </div>
+
+      <div id="gensummary" style="display:none">
+        <div class="tally" id="tallyrow"></div>
+        <div class="exp-row">
+          <button class="btn btn-d" onclick="dlAll()">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4.5 6.5l2.5 2.5 2.5-2.5M2 11v1.5a.5.5 0 00.5.5h9a.5.5 0 00.5-.5V11" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download all PDFs
+          </button>
+          <button class="btn btn-o" onclick="openDrive()">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM7 4.5v3.5l2.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Save to Google Drive
+          </button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6">View each asset in the tabs above. All assets can be copied, downloaded as PDF, or saved to Google Drive.</p>
+      </div>
+    </div>
+
+    <!-- EMAILS -->
+    <div class="page" id="page-emails">
+      <div class="shead">
+        <div>
+          <div class="eyebrow">45-Day Sequence</div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900">10-Email Cold Outbound Sequence</h2>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">Alternating click-focused and reply-focused. AIDA, curiosity-gap, and social proof formulas.</p>
+        </div>
+        <div class="sactions">
+          <button class="btn btn-o btn-s" onclick="cpSec('emails')">Copy all</button>
+          <button class="btn btn-o btn-s" onclick="dlSec('emails')">Download PDF</button>
+          <button class="btn btn-o btn-s" onclick="openDrive('emails')">Drive</button>
+        </div>
+      </div>
+      <div id="ee" class="empty"><div class="empty-ic"><svg width="20" height="20" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="8" rx="1.5" stroke="var(--muted)" stroke-width="1.5"/><path d="M1 4.5l6 4 6-4" stroke="var(--muted)" stroke-width="1.5"/></svg></div><div class="empty-t">No emails generated yet</div><div class="empty-s">Go to Generate and click Generate all assets.</div></div>
+      <div id="ec" style="display:none"></div>
+    </div>
+
+    <!-- LINKEDIN -->
+    <div class="page" id="page-linkedin">
+      <div class="shead">
+        <div>
+          <div class="eyebrow">LinkedIn Posts</div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900">3 LinkedIn Post Variants</h2>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">Educational, story-based, and provocative — proven virality formulas.</p>
+        </div>
+        <div class="sactions">
+          <button class="btn btn-o btn-s" onclick="cpSec('linkedin')">Copy all</button>
+          <button class="btn btn-o btn-s" onclick="dlSec('linkedin')">Download PDF</button>
+          <button class="btn btn-o btn-s" onclick="openDrive('linkedin')">Drive</button>
+        </div>
+      </div>
+      <div id="le" class="empty"><div class="empty-ic"><svg width="20" height="20" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="var(--muted)" stroke-width="1.5"/><path d="M3.5 6v4.5M3.5 4v.01M7 10.5V8a1.75 1.75 0 013.5 0v2.5M7 6v4.5" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="empty-t">No LinkedIn posts yet</div><div class="empty-s">Generate your assets first from the Generate tab.</div></div>
+      <div id="lc" style="display:none"></div>
+    </div>
+
+    <!-- META -->
+    <div class="page" id="page-meta">
+      <div class="shead">
+        <div>
+          <div class="eyebrow">Meta Ad Creative</div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900">5 Meta Ad Variants</h2>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">PAS, FOMO, social proof, direct response, and curiosity-gap formulas.</p>
+        </div>
+        <div class="sactions">
+          <button class="btn btn-o btn-s" onclick="cpSec('meta')">Copy all</button>
+          <button class="btn btn-o btn-s" onclick="dlSec('meta')">Download PDF</button>
+          <button class="btn btn-o btn-s" onclick="openDrive('meta')">Drive</button>
+        </div>
+      </div>
+      <div id="me" class="empty"><div class="empty-ic"><svg width="20" height="20" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="var(--muted)" stroke-width="1.5"/><path d="M3.5 9.5V7a2 2 0 014 0v2.5" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="empty-t">No Meta ads yet</div><div class="empty-s">Generate your assets first from the Generate tab.</div></div>
+      <div id="mc" style="display:none"></div>
+    </div>
+
+    <!-- NEWSLETTER -->
+    <div class="page" id="page-newsletter">
+      <div class="shead">
+        <div>
+          <div class="eyebrow">Beehiiv Newsletter</div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900">Weekly Newsletter</h2>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">800–1,100 words, warm-list formatted for Beehiiv.</p>
+        </div>
+        <div class="sactions">
+          <button class="btn btn-o btn-s" onclick="cpSec('newsletter')">Copy text</button>
+          <button class="btn btn-o btn-s" onclick="dlSec('newsletter')">Download PDF</button>
+          <button class="btn btn-o btn-s" onclick="openDrive('newsletter')">Drive</button>
+        </div>
+      </div>
+      <div id="ne" class="empty"><div class="empty-ic"><svg width="20" height="20" viewBox="0 0 14 14" fill="none"><path d="M2 3.5h10v8a1 1 0 01-1 1H3a1 1 0 01-1-1v-8z" stroke="var(--muted)" stroke-width="1.5"/><path d="M5 3.5v-1a1 1 0 011-1h2a1 1 0 011 1v1" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="empty-t">No newsletter yet</div><div class="empty-s">Generate your assets first from the Generate tab.</div></div>
+      <div id="nc" style="display:none"></div>
+    </div>
+
+    <!-- LEAD MAGNET -->
+    <div class="page" id="page-leadmagnet">
+      <div class="shead">
+        <div>
+          <div class="eyebrow">Lead Magnet PDF</div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900">Downloadable Lead Magnet</h2>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">High-value content piece used as click bait in your email sequences.</p>
+        </div>
+        <div class="sactions">
+          <button class="btn btn-p btn-s" onclick="dlLM()">Download PDF</button>
+          <button class="btn btn-o btn-s" onclick="openDrive('leadmagnet')">Save to Drive</button>
+        </div>
+      </div>
+      <div id="pe" class="empty"><div class="empty-ic"><svg width="20" height="20" viewBox="0 0 14 14" fill="none"><path d="M3.5 1h7l2.5 2.5v9a1 1 0 01-1 1h-9a1 1 0 01-1-1V2a1 1 0 011-1z" stroke="var(--muted)" stroke-width="1.5"/><path d="M8 1v4h4M4.5 8h5" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="empty-t">No lead magnet yet</div><div class="empty-s">Generate your assets first from the Generate tab.</div></div>
+      <div id="pc" style="display:none"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- DRIVE MODAL -->
+<div class="overlay" id="dov" onclick="closeDrive(event)">
+  <div class="modal">
+    <button class="mod-x" onclick="closeDrive()">&times;</button>
+    <div class="mod-t">Save to Google Drive</div>
+    <div class="mod-s">Download the PDF then drag it into your Drive folder. No authentication needed.</div>
+    <div class="mod-inf">
+      <p><strong>Quick workflow</strong><br>
+      1. Click Download PDF below<br>
+      2. Open drive.google.com in a new tab<br>
+      3. Drag the file in — done</p>
+    </div>
+    <div class="fg" style="margin-bottom:0">
+      <label class="flbl" style="color:rgba(255,255,255,0.25)">Optional — Drive folder URL</label>
+      <input class="fi" id="dfolder" placeholder="https://drive.google.com/drive/folders/..." style="color:#fff">
+    </div>
+    <div class="mod-actions">
+      <button class="btn btn-o btn-s" onclick="closeDrive()">Cancel</button>
+      <button class="btn btn-o btn-s" onclick="window.open('https://drive.google.com','_blank')">Open Drive</button>
+      <button class="btn btn-p btn-s" onclick="dlAndDrive()">Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="tw"></div>
+
+<script>
+const D = { key: localStorage.getItem('mc_k') || '', data: {}, drv: null };
+
+window.addEventListener('load', () => {
+  if (D.key) { document.getElementById('keyf').value = D.key; setKey(true); }
+});
+
+function chkKey() { setKey(document.getElementById('keyf').value.trim().length > 20); }
+function saveKey() {
+  const v = document.getElementById('keyf').value.trim();
+  if (!v) { toast('Enter your API key', 'err'); return; }
+  D.key = v; localStorage.setItem('mc_k', v); setKey(true); toast('API key saved');
+}
+function setKey(ok) {
+  document.getElementById('adot').className = 'api-dot' + (ok ? ' on' : '');
+  document.getElementById('albl').textContent = ok ? 'API ready' : 'No key';
+}
+
+function pg(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.getElementById('page-' + id).classList.add('on');
+  if (btn) { document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active')); btn.classList.add('active'); }
+}
+function sb(el) { document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('on')); el.classList.add('on'); }
+
+function G(id) { return document.getElementById(id).value.trim(); }
+function I() {
+  return { co:G('i-co'), sv:G('i-sv'), ti:G('i-ti'), in:G('i-in'), sz:G('i-sz'), pa:G('i-pa'), re:G('i-re'), pr:G('i-pr'), an:G('i-an'), to:G('i-to'), mg:G('i-mg') };
+}
+
+async function api(prompt, sys) {
+  const k = D.key || document.getElementById('keyf').value.trim();
+  if (!k) throw new Error('No API key — enter your key in the top bar');
+  const body = { model:'claude-sonnet-4-20250514', max_tokens:4000, messages:[{role:'user',content:prompt}] };
+  if (sys) body.system = sys;
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01'},
+    body:JSON.stringify(body)
+  });
+  if (!r.ok) { const e = await r.json(); throw new Error(e.error?.message || 'API error ' + r.status); }
+  const d = await r.json();
+  return d.content.map(b => b.text||'').join('\n').trim();
+}
+
+const SYS = `You are a world-class B2B marketing strategist and copywriter. You use proven frameworks: AIDA, PAS, FOMO, curiosity gaps, social proof, specificity, and pattern-interrupting hooks. Your copy is specific (real numbers, timeframes, outcomes), conversational but authoritative, structured with powerful hooks, action-oriented, and free of clichés. Output clean plain text with clear section labels.`;
+
+const STEPS = [
+  {id:'s-e',lbl:'10-Email 45-Day Sequence'},
+  {id:'s-l',lbl:'3 LinkedIn Post Variants'},
+  {id:'s-m',lbl:'5 Meta Ad Creative Sets'},
+  {id:'s-n',lbl:'Weekly Newsletter'},
+  {id:'s-p',lbl:'Lead Magnet PDF Content'},
+];
+
+function buildProg() {
+  document.getElementById('proglist').innerHTML = STEPS.map(s => `
+    <div class="ps" id="${s.id}">
+      <div class="ps-ic"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/></svg></div>
+      <span class="ps-lbl">${s.lbl}</span>
+      <span class="ps-chk"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5l3.5 3.5 5.5-5.5" stroke="#5BA571" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>`).join('');
+}
+
+function st(id, state) { const el=document.getElementById(id); if(el) el.className='ps '+state; }
+
+async function genAll() {
+  const k = D.key || document.getElementById('keyf').value.trim();
+  if (!k) { toast('Enter your Anthropic API key first','err'); document.getElementById('keyf').focus(); return; }
+  const btn = document.getElementById('genbtn');
+  btn.classList.add('loading'); btn.disabled = true;
+  buildProg();
+  document.getElementById('progwrap').classList.add('show');
+  document.getElementById('gensummary').style.display = 'none';
+  const i = I();
+  try {
+    st('s-e','active'); D.data.emails = await api(pEmails(i),SYS); renderEmails(D.data.emails,i); st('s-e','done'); document.getElementById('bge').style.display='inline-block';
+    st('s-l','active'); D.data.linkedin = await api(pLI(i),SYS); renderLI(D.data.linkedin,i); st('s-l','done'); document.getElementById('bgl').style.display='inline-block';
+    st('s-m','active'); D.data.meta = await api(pMeta(i),SYS); renderMeta(D.data.meta,i); st('s-m','done'); document.getElementById('bgm').style.display='inline-block';
+    st('s-n','active'); D.data.newsletter = await api(pNL(i),SYS); renderNL(D.data.newsletter,i); st('s-n','done'); document.getElementById('bgn').style.display='inline-block';
+    st('s-p','active'); D.data.leadmagnet = await api(pLM(i),SYS); renderLM(D.data.leadmagnet,i); st('s-p','done'); document.getElementById('bgp').style.display='inline-block';
+    document.getElementById('tallyrow').innerHTML = [['10','Emails'],['3','LinkedIn'],['5','Meta Ads'],['1','Newsletter'],['1','Lead Magnet'],['20+','Total']].map(([n,l])=>`<div class="tcell"><span class="tnum">${n}</span><span class="tlbl">${l}</span></div>`).join('');
+    document.getElementById('gensummary').style.display = 'block';
+    toast('All assets generated');
+  } catch(e) { toast(e.message,'err'); console.error(e); }
+  finally { btn.classList.remove('loading'); btn.disabled=false; }
+}
+
+function pEmails(i) {
+  return `Create a 10-email, 45-day cold outbound sequence.
+COMPANY:${i.co} SERVICE:${i.sv} ICP:${i.ti} in ${i.in}, ${i.sz}
+PAIN:${i.pa} RESULT:${i.re} PROOF:${i.pr} MAGNET:"${i.mg}" TONE:${i.to}
+ANCHOR:${i.an}
+
+EMAIL 1 Day 1 TYPE:CLICK — 3-4 word lowercase subject. AI-personalized curiosity hook. Value prop. Link to lead magnet. No call ask.
+EMAIL 2 Day 4 TYPE:REPLY — 1 sentence. Reply-bait check-in on Email 1 resource.
+EMAIL 3 Day 7 TYPE:CLICK — Pattern-interrupting hook. Second value piece. No call ask.
+EMAIL 4 Day 11 TYPE:REPLY — Direct pain-point question. 2 lines max.
+EMAIL 5 Day 15 TYPE:CLICK — "How [similar company] achieved [result]" social proof + case study link.
+EMAIL 6 Day 20 TYPE:CLICK — Testimonial + first soft call ask.
+EMAIL 7 Day 25 TYPE:REPLY — Empathetic breakup attempt.
+EMAIL 8 Day 30 TYPE:CLICK — Industry trend/insight, thought leadership.
+EMAIL 9 Day 38 TYPE:REPLY — "Should I close your file?" highest reply driver.
+EMAIL 10 Day 45 TYPE:CLICK — Value-add farewell, add to warm newsletter.
+
+Format each:
+---EMAIL N---
+DAY: n
+TYPE: CLICK or REPLY
+FORMULA: formula name
+SUBJECT: subject line
+PREVIEW: preview text
+BODY:
+full email body
+PS: ps line
+---END EMAIL N---`;
+}
+
+function pLI(i) {
+  return `Create 3 LinkedIn posts for ${i.co} — ${i.sv} targeting ${i.ti} in ${i.in}.
+PAIN:${i.pa} RESULT:${i.re} PROOF:${i.pr} TONE:${i.to} ANCHOR:${i.an}
+
+POST 1 EDUCATIONAL: Bold numerical hook, insight, mini-framework, CTA question. 900-1200 chars. Line break every 1-2 sentences.
+POST 2 STORY-BASED: Specific story moment opener, tension, resolution, transferable lesson. 1000-1300 chars.
+POST 3 PROVOCATIVE: Pattern-interrupting bold claim, data proof, reframed conventional wisdom, strong CTA. 700-1000 chars.
+
+Format:
+---POST 1---
+VARIANT: Educational
+FORMULA: formula
+CONTENT:
+full post
+HASHTAGS: 5 hashtags
+---END POST 1---
+(repeat for 2 and 3)`;
+}
+
+function pMeta(i) {
+  return `Create 5 Meta ad sets for ${i.co} — ${i.sv}, targeting ${i.ti} in ${i.in}.
+PAIN:${i.pa} RESULT:${i.re} PROOF:${i.pr} TONE:${i.to}
+
+AD 1 PAS (Problem-Agitate-Solution)
+AD 2 FOMO/Urgency
+AD 3 Social Proof (lead with specific result)
+AD 4 Direct Response (bold value prop, hard CTA)
+AD 5 Curiosity Gap (open loop demanding a click)
+
+For each:
+---AD N---
+FORMULA: name
+HEADLINE: max 40 chars
+PRIMARY TEXT: 125 chars, hook first
+DESCRIPTION: 30 chars
+IMAGE CONCEPT: describe visual
+CTA BUTTON: Learn More / Book Now / Get Quote
+BEST FOR: cold / warm / retargeting / lookalike
+FULL COPY:
+extended ad body 100-150 words
+---END AD N---`;
+}
+
+function pNL(i) {
+  return `Write a weekly email newsletter for ${i.co}. Beehiiv format. 900-1100 words.
+SERVICE:${i.sv} ICP:${i.ti} in ${i.in} TONE:${i.to} ANCHOR:${i.an} PROOF:${i.pr}
+
+Structure: 1) SUBJECT LINE 50 chars max 2) PREVIEW TEXT 90 chars max 3) Opening hook 2-3 sentences 4) The Big Idea 300-400 words 5) The Framework named system 3-5 points 6) The Proof case study 7) CTA Block 8) Sign-off 9) PS line
+
+SUBJECT: subject
+PREVIEW: preview
+---NEWSLETTER---
+full body with section headers
+---END---`;
+}
+
+function pLM(i) {
+  return `Write content for a PDF lead magnet: "${i.mg}"
+COMPANY:${i.co} SERVICE:${i.sv} ICP:${i.ti} in ${i.in} PAIN:${i.pa} ANCHOR:${i.an} PROOF:${i.pr}
+
+Genuinely valuable — real, actionable insights.
+
+## Executive Summary
+## Introduction
+## Section 1: The Problem
+## Section 2: The Framework
+## Section 3: Case Study
+## Section 4: Implementation Checklist
+## Section 5: Mistakes to Avoid
+## Next Steps`;
+}
+
+/* RENDER EMAILS */
+function renderEmails(raw, i) {
+  const emails = parseEmails(raw);
+  let html = '';
+  emails.forEach((e, idx) => {
+    const chip = e.type==='REPLY' ? `<span class="chip c-reply">Reply</span>` : `<span class="chip c-click">Click</span>`;
+    html += `<div class="ocard" style="animation-delay:${idx*0.035}s">
+      <div class="ocard-h" onclick="tog(this)">
+        <div class="ocard-l">${chip}<span class="ocard-title">${e.day?'Day '+e.day+' — ':''}${e.formula||'Email '+(idx+1)}</span></div>
+        <div class="ocard-r">
+          <button class="btn btn-o btn-s" onclick="event.stopPropagation();cp(this,'${esc(e.full)}')">Copy</button>
+          <svg class="tog" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3.5 5.5l4 4 4-4" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="ocard-b">
+        ${e.subject?`<div style="margin-bottom:11px"><div style="font-size:10px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px">Subject</div><div style="font-size:14px;font-weight:700">${e.subject}</div>${e.preview?`<div style="font-size:11px;color:var(--muted);margin-top:3px">${e.preview}</div>`:''}</div>`:''}
+        <div style="font-size:13px;line-height:1.85;white-space:pre-wrap;border-top:1px solid var(--border);padding-top:11px">${(e.body||'').replace(/</g,'&lt;')}</div>
+        ${e.ps?`<div style="margin-top:9px;font-size:12px;color:var(--muted);font-style:italic;border-top:1px solid var(--border);padding-top:9px">P.S. ${e.ps}</div>`:''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('ec').innerHTML = html;
+  document.getElementById('ec').style.display = 'block';
+  document.getElementById('ee').style.display = 'none';
+}
+
+function parseEmails(raw) {
+  const out = [];
+  const blocks = raw.split(/---EMAIL \d+---/i).filter(b=>b.trim());
+  blocks.forEach(block => {
+    if (!block.trim()||block.trim().startsWith('END')) return;
+    const e = {full:block.trim()};
+    e.day     = (block.match(/DAY:\s*(.+)/i)||[])[1]?.trim();
+    e.type    = (block.match(/TYPE:\s*(CLICK|REPLY)/i)||[])[1]?.trim().toUpperCase()||'CLICK';
+    e.formula = (block.match(/FORMULA:\s*(.+)/i)||[])[1]?.trim();
+    e.subject = (block.match(/SUBJECT:\s*(.+)/i)||[])[1]?.trim();
+    e.preview = (block.match(/PREVIEW:\s*(.+)/i)||[])[1]?.trim();
+    e.ps      = (block.match(/PS:\s*(.+)/i)||[])[1]?.trim();
+    const bm  = block.match(/BODY:\s*([\s\S]+?)(?=\nPS:|\n---END|$)/i);
+    e.body    = bm?bm[1].trim():block.trim();
+    if (e.body.length>20) out.push(e);
+  });
+  if (!out.length) raw.split(/\n\n/).filter(c=>c.trim().length>40).slice(0,10).forEach((c,idx)=>out.push({full:c,body:c,type:idx%2===0?'CLICK':'REPLY',day:[1,4,7,11,15,20,25,30,38,45][idx]}));
+  return out;
+}
+
+/* RENDER LINKEDIN */
+function renderLI(raw, i) {
+  const posts = parseSecs(raw,'POST',3);
+  const vars = ['Educational','Story-Based','Provocative'];
+  const av = i.co.substring(0,2).toUpperCase();
+  let html = '';
+  posts.forEach((p,idx) => {
+    const content = (p.content||p.raw||'').replace(/</g,'&lt;');
+    html += `<div class="li-card" style="animation-delay:${idx*0.07}s">
+      <div class="li-vbar">${vars[idx]||'Variant '+(idx+1)} — ${p.formula||'LinkedIn Post'}</div>
+      <div class="li-head">
+        <div class="li-av">${av}</div>
+        <div><div class="li-name">${i.co}</div><div class="li-role">${i.sv} · Just now</div></div>
+        <button class="btn btn-o btn-s" onclick="cp(this,'${esc(p.content||p.raw||'')}')" style="margin-left:auto">Copy</button>
+      </div>
+      <div class="li-body">${content}</div>
+      ${p.hashtags?`<div class="li-tags">${p.hashtags}</div>`:''}
+      <div class="li-foot"><span class="li-act">Like</span><span class="li-act">Comment</span><span class="li-act">Repost</span><span class="li-act">Send</span></div>
+    </div>`;
+  });
+  document.getElementById('lc').innerHTML = html;
+  document.getElementById('lc').style.display = 'block';
+  document.getElementById('le').style.display = 'none';
+}
+
+/* RENDER META */
+function renderMeta(raw, i) {
+  const ads = parseSecs(raw,'AD',5);
+  const forms = ['PAS','FOMO','Social Proof','Direct Response','Curiosity Gap'];
+  let html = '<div class="meta-grid">';
+  ads.forEach((ad,idx) => {
+    const hl = (ad.headline||i.re||'').replace(/</g,'&lt;');
+    const desc = (ad.description||i.sv||'').replace(/</g,'&lt;');
+    html += `<div class="meta-card" style="animation-delay:${idx*0.05}s">
+      <div class="meta-img"><div class="meta-img-ov"></div><div class="meta-img-txt">${hl.substring(0,48)}${hl.length>48?'…':''}</div></div>
+      <div class="meta-bd">
+        <div class="meta-src">${i.co.toUpperCase()} · Sponsored</div>
+        <div class="meta-ftag">${forms[idx]||'Ad '+(idx+1)}</div>
+        <div class="meta-hl">${hl}</div>
+        <div class="meta-desc">${desc.substring(0,100)}${desc.length>100?'…':''}</div>
+        <div class="meta-cta">${ad.cta||'Learn More'}</div>
+        <div class="meta-tgt">Best for: ${ad.bestFor||(idx===0?'Cold audience':idx===4?'Retargeting':'Warm')}</div>
+        <button class="btn btn-o btn-s" style="margin-top:9px" onclick="cp(this,'${esc(ad.raw||'')}')">Copy ad copy</button>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('mc').innerHTML = html;
+  document.getElementById('mc').style.display = 'block';
+  document.getElementById('me').style.display = 'none';
+}
+
+/* RENDER NEWSLETTER */
+function renderNL(raw, i) {
+  const subj = (raw.match(/SUBJECT:\s*(.+)/i)||[])[1]?.trim()||i.mg;
+  const prev = (raw.match(/PREVIEW:\s*(.+)/i)||[])[1]?.trim()||'';
+  const bm = raw.match(/---NEWSLETTER---([\s\S]+?)---END---/i);
+  const body = bm?bm[1].trim():raw;
+  const fmt = body.replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/\n\n/g,'</p><p>').replace(/^/,'<p>').replace(/$/,'</p>');
+  const av = i.co.substring(0,2).toUpperCase();
+  document.getElementById('nc').innerHTML = `
+    <div class="nl-wrap">
+      <div class="nl-top">
+        <div class="nl-brand">${av[0]}<span>${av[1]||''}</span></div>
+        <div class="nl-subj">${subj}</div>
+        ${prev?`<div class="nl-prev">${prev}</div>`:''}
+      </div>
+      <div class="nl-body">${fmt}</div>
+      <div class="nl-foot">${i.co} · <a href="#" style="color:var(--orange);text-decoration:none">Unsubscribe</a></div>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-o btn-s" onclick="cp(this,'${esc(body)}')">Copy newsletter text</button>
+      <button class="btn btn-o btn-s" onclick="cp(this,'${esc(subj)}')">Copy subject line</button>
+    </div>`;
+  document.getElementById('nc').style.display='block';
+  document.getElementById('ne').style.display='none';
+}
+
+/* RENDER LEAD MAGNET */
+function renderLM(raw, i) {
+  const secs = raw.split(/\n(?=## )/).filter(s=>s.trim());
+  const sh = secs.map(s => {
+    const lines = s.trim().split('\n');
+    const h = lines[0].replace(/^## /,'').trim();
+    const bd = lines.slice(1).join('\n').trim().replace(/\n\n/g,'</p><p>').replace(/^/,'<p>').replace(/$/,'</p>');
+    return `<div class="lm-sec"><h3>${h}</h3>${bd}</div>`;
+  }).join('');
+  document.getElementById('pc').innerHTML = `
+    <div class="lm-doc" id="lmdoc">
+      <div class="lm-cov">
+        <div class="lm-badge">Free Resource</div>
+        <div class="lm-title">${i.mg.replace(/</g,'&lt;')}</div>
+        <div class="lm-sub">By ${i.co} · ${new Date().getFullYear()}</div>
+      </div>
+      ${sh}
+    </div>
+    <div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-p btn-s" onclick="dlLM()">Download PDF</button>
+      <button class="btn btn-o btn-s" onclick="openDrive('leadmagnet')">Save to Drive</button>
+    </div>`;
+  document.getElementById('pc').style.display='block';
+  document.getElementById('pe').style.display='none';
+}
+
+/* PARSE HELPERS */
+function parseSecs(raw, pfx, n) {
+  const out = [];
+  const re = new RegExp(`---${pfx} (\\d+)---(\\s*[\\s\\S]+?)---END ${pfx} \\d+---`,'gi');
+  let m;
+  while ((m=re.exec(raw))!==null) {
+    const b=m[2]; const o={raw:b.trim()};
+    o.formula    = (b.match(/(?:VARIANT|FORMULA):\s*(.+)/i)||[])[1]?.trim();
+    o.headline   = (b.match(/HEADLINE:\s*(.+)/i)||[])[1]?.trim();
+    o.description= (b.match(/DESCRIPTION:\s*(.+)/i)||[])[1]?.trim();
+    o.cta        = (b.match(/CTA BUTTON:\s*(.+)/i)||[])[1]?.trim();
+    o.bestFor    = (b.match(/BEST FOR:\s*(.+)/i)||[])[1]?.trim();
+    o.hashtags   = (b.match(/HASHTAGS:\s*(.+)/i)||[])[1]?.trim();
+    const cm = b.match(/(?:CONTENT|FULL COPY):\s*([\s\S]+?)(?=\nHASHTAGS:|\n---END|$)/i);
+    o.content = cm?cm[1].trim():b.trim(); out.push(o);
+  }
+  if (!out.length) raw.split(/\n---|\n\n(?=[A-Z]{2,})/).filter(c=>c.trim().length>40).slice(0,n).forEach(c=>out.push({raw:c.trim(),content:c.trim()}));
+  return out.slice(0,n);
+}
+
+function esc(s) { return (s||'').replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/'/g,"\\'").replace(/\$/g,'\\$'); }
+
+/* TOGGLE CARD */
+function tog(h) { h.closest('.ocard').classList.toggle('col'); }
+
+/* COPY */
+function cp(btn,txt) {
+  navigator.clipboard.writeText(txt).then(()=>{
+    const o=btn.textContent; btn.textContent='Copied'; btn.classList.add('btn-ok');
+    setTimeout(()=>{btn.textContent=o;btn.classList.remove('btn-ok');},2000);
+  }).catch(()=>toast('Could not copy','err'));
+}
+function cpSec(s) {
+  if (!D.data[s]) { toast('Generate content first','err'); return; }
+  navigator.clipboard.writeText(D.data[s]).then(()=>toast('Copied to clipboard'));
+}
+
+/* PDF */
+async function dlLM() {
+  if (!D.data.leadmagnet) { toast('Generate content first','err'); return; }
+  toast('Preparing PDF...');
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
+  const i=I(); const W=210,H=297,M=20,CW=W-M*2; let y=0;
+  doc.setFillColor(26,25,22); doc.rect(0,0,W,H,'F');
+  doc.setFillColor(200,86,26); doc.rect(0,H-9,W,9,'F');
+  doc.setTextColor(200,86,26); doc.setFontSize(9); doc.setFont('helvetica','bold');
+  doc.text('FREE RESOURCE',W/2,64,{align:'center'});
+  doc.setTextColor(245,240,232); doc.setFontSize(20); doc.setFont('helvetica','bold');
+  doc.splitTextToSize(i.mg,CW).forEach((l,li)=>doc.text(l,W/2,94+li*10,{align:'center'}));
+  doc.setFontSize(10); doc.setTextColor(110,100,90);
+  doc.text(`${i.co} · ${new Date().getFullYear()} · mindfulclicks.com.au`,W/2,128,{align:'center'});
+  doc.addPage(); doc.setFillColor(245,240,232); doc.rect(0,0,W,H,'F'); y=M; doc.setTextColor(26,25,22);
+  D.data.leadmagnet.split('\n').forEach(line=>{
+    if(y>H-M-7){doc.addPage();doc.setFillColor(245,240,232);doc.rect(0,0,W,H,'F');doc.setTextColor(26,25,22);y=M;}
+    if(/^## /.test(line)){y+=5;doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(200,86,26);doc.text(line.replace(/^## /,''),M,y);y+=8;doc.setTextColor(26,25,22);}
+    else if(line.trim()){doc.setFontSize(10);doc.setFont('helvetica','normal');doc.splitTextToSize(line.replace(/^[-*] /,''),CW).forEach(l=>{if(y>H-M-6){doc.addPage();doc.setFillColor(245,240,232);doc.rect(0,0,W,H,'F');doc.setTextColor(26,25,22);y=M;}doc.text(l,M,y);y+=5.5;});y+=2;}
+  });
+  const tot=doc.getNumberOfPages();
+  for(let p=1;p<=tot;p++){doc.setPage(p);doc.setFillColor(200,86,26);doc.rect(0,H-8,W,8,'F');doc.setTextColor(255,255,255);doc.setFontSize(7);doc.text(i.co+' · '+i.sv,M,H-3);doc.text('mindfulclicks.com.au',W-M,H-3,{align:'right'});if(p>1)doc.text(String(p),W/2,H-3,{align:'center'});}
+  doc.save(`${i.co.replace(/\s/g,'-')}-Lead-Magnet.pdf`); toast('PDF downloaded');
+}
+
+async function dlSec(s) {
+  if (!D.data[s]) { toast('Generate content first','err'); return; }
+  toast('Preparing PDF...');
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
+  const i=I(); const W=210,H=297,M=20,CW=W-M*2;
+  const titles={emails:'10-Email Sequence',linkedin:'LinkedIn Posts',meta:'Meta Ad Copy',newsletter:'Newsletter',leadmagnet:'Lead Magnet'};
+  doc.setFillColor(26,25,22); doc.rect(0,0,W,38,'F'); doc.setFillColor(200,86,26); doc.rect(0,38,W,2,'F');
+  doc.setTextColor(200,86,26); doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.text(i.co.toUpperCase()+' · AI CONTENT ENGINE',M,14);
+  doc.setTextColor(245,240,232); doc.setFontSize(16); doc.text(titles[s]||s,M,28);
+  let y=50; doc.setFillColor(245,240,232); doc.rect(0,40,W,H-40,'F'); doc.setTextColor(26,25,22);
+  D.data[s].split('\n').forEach(line=>{
+    if(y>H-M){doc.addPage();doc.setFillColor(245,240,232);doc.rect(0,0,W,H,'F');doc.setTextColor(26,25,22);y=M;}
+    if(/^---/.test(line)||/^## /.test(line)){y+=4;doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(200,86,26);doc.text(line.replace(/---/g,'').replace(/^## /,'').trim().substring(0,80),M,y);y+=7;doc.setTextColor(26,25,22);}
+    else if(line.trim()){doc.setFontSize(9);doc.setFont('helvetica','normal');doc.splitTextToSize(line,CW).forEach(l=>{if(y>H-M){doc.addPage();doc.setFillColor(245,240,232);doc.rect(0,0,W,H,'F');doc.setTextColor(26,25,22);y=M;}doc.text(l,M,y);y+=5;});y+=1;}
+  });
+  doc.save(`${i.co.replace(/\s/g,'-')}-${(titles[s]||s).replace(/\s/g,'-')}.pdf`); toast('PDF downloaded');
+}
+
+async function dlAll() {
+  const ks=Object.keys(D.data);
+  if(!ks.length){toast('Generate content first','err');return;}
+  for(const k of ks) await dlSec(k);
+}
+
+/* DRIVE */
+let drvSec=null;
+function openDrive(s) { drvSec=s||null; document.getElementById('dov').classList.add('open'); }
+function closeDrive(e) { if(!e||e.target.id==='dov') document.getElementById('dov').classList.remove('open'); }
+function dlAndDrive() {
+  closeDrive();
+  if(drvSec&&drvSec!=='all') dlSec(drvSec); else dlAll();
+  setTimeout(()=>{toast('File downloaded — open Drive to upload');window.open('https://drive.google.com','_blank');},600);
+}
+
+/* TOAST */
+function toast(msg,type='ok') {
+  const wrap=document.getElementById('tw');
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<div class="tdot"></div>${msg}`;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.style.transition='opacity 0.3s';el.style.opacity='0';setTimeout(()=>el.remove(),350);},3800);
+}
+</script>
+
+</div>
